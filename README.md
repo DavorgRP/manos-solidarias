@@ -3,7 +3,7 @@
 **Sistema de registro de familias, donaciones, inventario por lotes y entregas de ayuda para la Pastoral Social Cáritas Bolivia.**
 
 Proyecto Integrador I · Ingeniería de Sistemas · Universidad Privada Franz Tamayo (UNIFRANZ), sede El Alto
-Grupo **ImpactoIA** · Versión actual: **aplicación V11 + base de datos ManosSolidariasDB_V10**
+Grupo **ImpactoIA** · Versión actual: **aplicación V11 + base de datos ManosSolidariasDB_V10** · Docente: Ing. Jaime Diego Martínez Arancibia
 
 ![Pantalla de inicio de la versión 11](documentacion/img/v11_inicio.png)
 

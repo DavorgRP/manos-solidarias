@@ -1,0 +1,30 @@
+# Archivos que genera Visual Studio al compilar
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.exe
+*.pdb
+
+# Configuración personal de Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Paquetes descargados (se restauran solos)
+packages/
+*.nupkg
+
+# Respaldos y archivos temporales de SQL Server
+*.bak
+*.mdf
+*.ldf
+
+# Archivos del sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
