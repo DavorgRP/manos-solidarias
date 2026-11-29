@@ -1,0 +1,90 @@
+using System;
+using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
+
+namespace ManosSolidarias
+{
+    public static class Mensaje
+    {
+        private const string TituloVentana = "Manos Solidarias";
+
+        public static void Exito(string texto)
+        {
+            MessageBox.Show(texto, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        public static void Aviso(string texto)
+        {
+            MessageBox.Show(texto, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        public static bool Confirmar(string texto)
+        {
+            return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        }
+
+        // Para acciones que no se pueden deshacer (eliminar): icono de advertencia y "No" como respuesta por defecto.
+        public static bool ConfirmarPeligro(string texto)
+        {
+            return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
+
+        public static void Error(Exception ex)
+        {
+            SqlException errorSql = ex as SqlException;
+            if (errorSql != null)
+            {
+                if (errorSql.Number >= 50000)
+                {
+                    Aviso(errorSql.Message);
+                    return;
+                }
+                if (errorSql.Number == 2627 || errorSql.Number == 2601)
+                {
+                    Aviso("Ya existe un registro con esos datos (por ejemplo, el mismo carnet o el mismo nombre).");
+                    return;
+                }
+                if (errorSql.Number == 547)
+                {
+                    Aviso("Algún dato no cumple las reglas de la base de datos. Revise los campos e intente de nuevo.");
+                    return;
+                }
+                if (errorSql.Number == 515)
+                {
+                    Aviso("Falta completar un dato obligatorio.");
+                    return;
+                }
+                if (errorSql.Number == 8152 || errorSql.Number == 2628)
+                {
+                    Aviso("Algún texto es más largo de lo permitido. Acórtelo e intente de nuevo.");
+                    return;
+                }
+                if (errorSql.Number == -2)
+                {
+                    MessageBox.Show("La base de datos tardó demasiado en responder. Espere un momento e intente de nuevo.",
+                        TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                if (EsErrorDeConexion(errorSql.Number))
+                {
+                    MessageBox.Show("No se pudo conectar con la base de datos.\n\n" +
+                        "Verifique que SQL Server esté encendido, que exista la base ManosSolidariasDB_V10 y que la conexión " +
+                        "escrita en el archivo " + BaseDatos.ArchivoConexion + " (junto al programa) sea correcta.\n\nDetalle: " + errorSql.Message,
+                        TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                MessageBox.Show("No se pudo trabajar con la base de datos.\n\n" + errorSql.Message, TituloVentana,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            MessageBox.Show("Ocurrió un error inesperado.\n\n" + ex.Message, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private static bool EsErrorDeConexion(int numero)
+        {
+            int[] numeros = { -1, 2, 26, 40, 53, 233, 258, 1225, 4060, 10053, 10054, 10060, 10061, 11001, 18452, 18456 };
+            return Array.IndexOf(numeros, numero) >= 0;
+        }
+    }
+}

@@ -1,0 +1,8 @@
+# Conexión a la base de datos de Manos Solidarias.
+#
+# Mientras todas las líneas de este archivo empiecen con #, el programa usa la conexión de siempre:
+#   Server=localhost;Database=ManosSolidariasDB_V10;Integrated Security=True;TrustServerCertificate=True;
+#
+# Para usar otro servidor, escriba la conexión en una sola línea SIN el # al inicio. Ejemplos:
+#   Server=localhost\SQLEXPRESS;Database=ManosSolidariasDB_V10;Integrated Security=True;TrustServerCertificate=True;
+#   Server=192.168.1.10;Database=ManosSolidariasDB_V10;User Id=usuario;Password=clave;TrustServerCertificate=True;
