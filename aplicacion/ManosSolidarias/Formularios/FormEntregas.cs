@@ -212,8 +212,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Consulta cuándo recibió ayuda la familia por última vez, para avisar ANTES de armar la lista
-        // si todavía no pasaron los 7 días que exige la regla.
         private void ConsultarUltimaAyuda(int idFamilia)
         {
             if (idFamilia == idFamiliaConsultada)
@@ -246,7 +244,6 @@ namespace ManosSolidarias
             }
             catch (Exception)
             {
-                // Es solo un dato informativo: si falla, la regla igual se controla al registrar.
                 idFamiliaConsultada = 0;
             }
         }
@@ -314,7 +311,6 @@ namespace ManosSolidarias
             return null;
         }
 
-        // Lo que queda de un lote después de descontar lo que ya está anotado en la lista.
         private decimal LibreEnLote(DataRow lote)
         {
             DataRow enLista = FilaDeLista(Convert.ToInt32(lote["Id Lote"]));
@@ -341,8 +337,6 @@ namespace ManosSolidarias
                                  " lote(s). Se toma primero del que vence antes.";
         }
 
-        // Reparte la cantidad pedida entre los lotes, empezando por el que vence antes
-        // (los lotes ya vienen en ese orden desde la base de datos).
         private void AgregarALista(object sender, EventArgs e)
         {
             DataTable lotes = dgvLotes.DataSource as DataTable;
@@ -406,8 +400,6 @@ namespace ManosSolidarias
             MostrarDisponible();
         }
 
-        // Quita de la lista el artículo completo (todos sus lotes), para no dejar anotado
-        // un lote que vence después sin el que vence antes.
         private void QuitarDeLista(object sender, EventArgs e)
         {
             if (dgvLista.CurrentRow == null)
@@ -514,7 +506,6 @@ namespace ManosSolidarias
             catch (Exception ex)
             {
                 Mensaje.Error(ex);
-                // El stock pudo cambiar mientras se armaba la lista: se vuelve a leer para mostrar lo real.
                 CargarLotes();
             }
         }

@@ -59,7 +59,6 @@ namespace ManosSolidarias
 
             dgvStock = AgregarPestana("Stock disponible", 0);
             dgvStock.CellFormatting += ColorearStock;
-            // Al elegir un producto en el stock, el panel de baja muestra ese producto y sus lotes.
             dgvStock.SelectionChanged += delegate { ActualizarLoteSeleccionado(); };
 
             CrearPestanaLotes();
@@ -96,7 +95,6 @@ namespace ManosSolidarias
                 }
             };
 
-            // En todas las listas de lotes el número de lote va primero y con un título claro.
             MostrarNumeroDeLote(dgvLotes);
             MostrarNumeroDeLote(dgvPorVencer);
             MostrarNumeroDeLote(dgvVencidos);
@@ -124,8 +122,6 @@ namespace ManosSolidarias
             return grilla;
         }
 
-        // Pestaña "Lotes": todos los lotes con existencia en la sucursal, con su número, su categoría y su tipo.
-        // Desde aquí se puede dar de baja cualquier lote (por ejemplo, frazadas dañadas, que no tienen vencimiento).
         private void CrearPestanaLotes()
         {
             dgvLotes = AgregarPestana("Lotes", 46);
@@ -162,7 +158,6 @@ namespace ManosSolidarias
             pagina.Controls.Add(lblLotes);
         }
 
-        // La columna "Id Lote" se muestra primero y con el título "N.º de lote".
         private static void MostrarNumeroDeLote(DataGridView grilla)
         {
             grilla.DataBindingComplete += delegate
@@ -188,7 +183,6 @@ namespace ManosSolidarias
             lotes.Columns["Categoría"].SetOrdinal(2);
             lotes.Columns["Tipo de lote"].SetOrdinal(3);
 
-            // La categoría de cada artículo se toma de la lista de stock, que ya está cargada.
             DataTable stock = dgvStock.DataSource as DataTable;
             foreach (DataRow lote in lotes.Rows)
             {
@@ -206,7 +200,6 @@ namespace ManosSolidarias
                 }
                 lote["Categoría"] = categoria;
 
-                // Tipo de lote según su vencimiento.
                 string tipo;
                 if (lote["Fecha de Vencimiento"] == DBNull.Value)
                 {
@@ -231,7 +224,6 @@ namespace ManosSolidarias
                 lote["Tipo de lote"] = tipo;
             }
 
-            // El filtro de categorías se arma con las categorías que hay en el stock, sin perder la elegida.
             cargandoFiltros = true;
             string elegida = cboCategoriaLote.Text;
             cboCategoriaLote.Items.Clear();
@@ -276,7 +268,6 @@ namespace ManosSolidarias
             ActualizarLoteSeleccionado();
         }
 
-        // El tipo de lote se pinta de un color: verde vigente, ámbar por vencer, rojo vencido, azul no perecedero.
         private void ColorearLotes(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0 || dgvLotes.Columns[e.ColumnIndex].Name != "Tipo de lote" || e.Value == null)
@@ -311,14 +302,12 @@ namespace ManosSolidarias
             Panel tarjeta = Tema.Tarjeta("Dar de baja un producto (vencido, dañado, defectuoso o perdido)", 20, 476, 980, 176);
             Controls.Add(tarjeta);
 
-            // Primera fila: qué producto y qué lote se va a dar de baja.
             lblLote = Tema.Nota(TextoSinSeleccion, 940);
             lblLote.Font = Tema.FuenteNegrita;
             lblLote.ForeColor = Tema.Rojo;
             lblLote.Location = new Point(14, 48);
             tarjeta.Controls.Add(lblLote);
 
-            // Segunda fila: los lotes del producto elegido (un mismo producto puede tener varios lotes).
             Label lblLoteBaja = Tema.Etiqueta("Lote");
             lblLoteBaja.Location = new Point(14, 82);
             lblLoteBaja.Size = new Size(70, 24);
@@ -387,7 +376,6 @@ namespace ManosSolidarias
                 CargarLotes();
                 CargarPorVencer();
                 dgvVencidos.DataSource = BaseDatos.Consultar("sp_ProductosVencidos", BaseDatos.Entero("@IdSucursal", Sesion.IdSucursal));
-                // Esta lista de bajas incluye el número de lote de cada baja.
                 dgvBajas.DataSource = BaseDatos.Consultar("sp_ListarBajas", BaseDatos.Entero("@IdSucursal", Sesion.IdSucursal));
             }
             catch (Exception ex)
@@ -477,7 +465,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Lista de la pestaña que se está viendo (null en "Bajas registradas").
         private DataGridView GrillaVisible()
         {
             switch (pestanas.SelectedIndex)
@@ -490,11 +477,8 @@ namespace ManosSolidarias
             }
         }
 
-        // Toma el producto elegido en la pestaña visible y carga sus lotes en el panel de baja.
-        // En Stock disponible se elige el producto; en las otras pestañas, además, queda marcado el lote de la fila.
         private void ActualizarLoteSeleccionado()
         {
-            // Mientras se arma la pantalla todavía no existe el panel de baja.
             if (cboLoteBaja == null || lblLote == null || btnDarDeBaja == null || Sesion.EsEmpleado)
             {
                 return;
@@ -539,7 +523,6 @@ namespace ManosSolidarias
             MostrarLoteElegido();
         }
 
-        // Fila (de la lista de lotes) del lote elegido en el panel de baja; null si no hay ninguno.
         private DataRow LoteElegido()
         {
             Opcion opcion = cboLoteBaja.SelectedItem as Opcion;
@@ -558,7 +541,6 @@ namespace ManosSolidarias
             return null;
         }
 
-        // Escribe en rojo qué producto y qué lote se va a dar de baja, y propone cantidad y motivo.
         private void MostrarLoteElegido()
         {
             DataRow lote = LoteElegido();
@@ -586,13 +568,11 @@ namespace ManosSolidarias
 
             if (lote["Tipo de lote"].ToString() == "Vencido")
             {
-                // Un lote vencido se da de baja completo.
                 nudCantidadBaja.Value = Math.Min(disponible, nudCantidadBaja.Maximum);
                 cboMotivo.SelectedIndex = 0;
             }
             else
             {
-                // Un lote que todavía no venció solo puede salir por daño, defecto o pérdida.
                 nudCantidadBaja.Value = 0;
                 if (cboMotivo.SelectedIndex == 0)
                 {
@@ -601,8 +581,6 @@ namespace ManosSolidarias
             }
         }
 
-        // La base guarda tres motivos: Vencido, Dañado y Perdido. Un producto defectuoso se registra como Dañado
-        // y el detalle (qué defecto tiene) va en la observación.
         private string MotivoParaLaBase()
         {
             return cboMotivo.SelectedIndex == 1 ? "Dañado" : cboMotivo.Text;

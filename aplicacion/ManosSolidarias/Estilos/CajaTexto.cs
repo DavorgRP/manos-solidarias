@@ -5,8 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Caja de texto con borde gris suave que se vuelve rojo mientras se escribe en ella.
-    // Windows dibuja el borde de las cajas siempre en negro; aquí se vuelve a pintar encima con los colores del tema.
     public class CajaTexto : TextBox
     {
         private const int WM_PAINT = 0x000F;
@@ -47,7 +45,6 @@ namespace ManosSolidarias
 
         private void PintarBorde()
         {
-            // Las cajas sin borde (las que van dentro de un marco redondeado) no se tocan.
             if (BorderStyle != BorderStyle.FixedSingle || !IsHandleCreated || Width < 2 || Height < 2)
             {
                 return;

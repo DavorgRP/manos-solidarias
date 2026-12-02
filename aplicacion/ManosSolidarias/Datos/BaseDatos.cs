@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 
@@ -11,14 +13,16 @@ namespace ManosSolidarias
         public const string ArchivoConexion = "conexion.txt";
 
         private const string CadenaPorDefecto =
-            "Server=localhost;Database=ManosSolidariasDB_V10;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=10;";
+            "Server=localhost;Database=ManosSolidariasDB_V13;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;" +
+            "Connect Timeout=10;Application Name=Manos Solidarias V13;";
+
+        private const string PrefijoCifrado = "cifrado:";
+        private static readonly byte[] Entropia = Encoding.UTF8.GetBytes("ManosSolidarias-V12-conexion");
 
         public static string CadenaConexion = LeerCadenaConexion();
 
         public delegate void OperacionEnTransaccion(SqlConnection conexion, SqlTransaction transaccion);
 
-        // Si junto al programa existe "conexion.txt", se usa la primera línea que no esté vacía
-        // ni empiece con #. Así se cambia de servidor sin volver a compilar.
         private static string LeerCadenaConexion()
         {
             try
@@ -26,13 +30,23 @@ namespace ManosSolidarias
                 string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ArchivoConexion);
                 if (File.Exists(ruta))
                 {
-                    foreach (string linea in File.ReadAllLines(ruta))
+                    string[] lineas = File.ReadAllLines(ruta);
+                    for (int i = 0; i < lineas.Length; i++)
                     {
-                        string texto = linea.Trim();
-                        if (texto != "" && !texto.StartsWith("#"))
+                        string texto = lineas[i].Trim();
+                        if (texto == "" || texto.StartsWith("#"))
                         {
-                            return texto;
+                            continue;
                         }
+                        if (texto.StartsWith(PrefijoCifrado, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return Descifrar(texto.Substring(PrefijoCifrado.Length));
+                        }
+                        if (TieneContrasena(texto))
+                        {
+                            GuardarCifrada(ruta, lineas, i, texto);
+                        }
+                        return texto;
                     }
                 }
             }
@@ -42,7 +56,50 @@ namespace ManosSolidarias
             catch (UnauthorizedAccessException)
             {
             }
+            catch (CryptographicException)
+            {
+                MessageBox.Show("La conexión guardada en " + ArchivoConexion + " fue cifrada en otra computadora y aquí no se puede leer.\n\n" +
+                    "Vuelva a escribir la conexión en ese archivo; el programa la cifrará otra vez.",
+                    "Manos Solidarias", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (FormatException)
+            {
+            }
             return CadenaPorDefecto;
+        }
+
+        private static bool TieneContrasena(string cadena)
+        {
+            string minusculas = cadena.ToLowerInvariant().Replace(" ", "");
+            return minusculas.Contains("password=") || minusculas.Contains("pwd=");
+        }
+
+        private static void GuardarCifrada(string ruta, string[] lineas, int indice, string cadena)
+        {
+            try
+            {
+                byte[] datos = Encoding.UTF8.GetBytes(cadena);
+                byte[] cifrado = ProtectedData.Protect(datos, Entropia, DataProtectionScope.LocalMachine);
+                Array.Clear(datos, 0, datos.Length);
+                lineas[indice] = PrefijoCifrado + Convert.ToBase64String(cifrado);
+                File.WriteAllLines(ruta, lineas, Encoding.UTF8);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static string Descifrar(string base64)
+        {
+            byte[] datos = ProtectedData.Unprotect(Convert.FromBase64String(base64.Trim()), Entropia, DataProtectionScope.LocalMachine);
+            try
+            {
+                return Encoding.UTF8.GetString(datos);
+            }
+            finally
+            {
+                Array.Clear(datos, 0, datos.Length);
+            }
         }
 
         public static SqlConnection AbrirConexion()
@@ -61,7 +118,6 @@ namespace ManosSolidarias
             return conexion;
         }
 
-        // Ejecuta varias llamadas como una sola operación: si alguna falla, no se guarda ninguna.
         public static void EnTransaccion(OperacionEnTransaccion operacion)
         {
             using (SqlConnection conexion = AbrirConexion())
@@ -152,8 +208,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Ejecuta un procedimiento que guarda datos y devuelve su primer resultado (o una tabla vacía).
-        // Lee todos los resultados, para que cualquier error del procedimiento llegue al programa.
         public static DataTable EjecutarConResultado(string procedimiento, params SqlParameter[] parametros)
         {
             DataSet resultados = ConsultarVarios(procedimiento, parametros);
@@ -164,7 +218,6 @@ namespace ManosSolidarias
             return new DataTable();
         }
 
-        // Parámetro sin tipo fijo (lo usa el mantenimiento general). null se envía como NULL.
         public static SqlParameter P(string nombre, object valor)
         {
             SqlParameter parametro = new SqlParameter();
@@ -191,6 +244,13 @@ namespace ManosSolidarias
             {
                 parametro.Value = valor.Trim();
             }
+            return parametro;
+        }
+
+        public static SqlParameter Binario(string nombre, int tamano, byte[] valor)
+        {
+            SqlParameter parametro = new SqlParameter(nombre, SqlDbType.VarBinary, tamano);
+            parametro.Value = (object)valor ?? DBNull.Value;
             return parametro;
         }
 

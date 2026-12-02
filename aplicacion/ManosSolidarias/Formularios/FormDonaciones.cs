@@ -73,7 +73,6 @@ namespace ManosSolidarias
 
             txtNombreDonante = Tema.Caja(260);
             txtNombreDonante.MaxLength = 120;
-            // Mientras se escribe, sugiere los donantes que ya existen; si el nombre coincide con uno, lo selecciona.
             txtNombreDonante.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             txtNombreDonante.AutoCompleteSource = AutoCompleteSource.CustomSource;
             txtNombreDonante.Leave += RevisarDonanteExistente;
@@ -120,7 +119,6 @@ namespace ManosSolidarias
             y += 32;
 
             dtpVencimiento = Tema.Fecha(160);
-            // La base de datos no acepta productos que vencen hoy o antes.
             dtpVencimiento.MinDate = DateTime.Today.AddDays(1);
             dtpVencimiento.Value = DateTime.Today.AddMonths(6);
             Tema.Fila(tarjeta, "Vence el", dtpVencimiento, ref y);
@@ -198,7 +196,6 @@ namespace ManosSolidarias
             chkVence.Enabled = !perecedero;
         }
 
-        // Carga los donantes en el combo y como sugerencias de la caja "Nombre" del donante nuevo.
         private void LlenarDonantes()
         {
             DataTable donantes = BaseDatos.Consultar("sp_ListarDonantes");
@@ -211,7 +208,6 @@ namespace ManosSolidarias
             Tema.LlenarCombo(cboDonante, donantes, "Id Donante", "Donante", "(Donante anónimo)");
         }
 
-        // Si el nombre escrito ya es de un donante registrado, se lo selecciona y no hay que volver a escribir sus datos.
         private void RevisarDonanteExistente(object sender, EventArgs e)
         {
             string nombre = txtNombreDonante.Text.Trim();
@@ -285,7 +281,6 @@ namespace ManosSolidarias
                 return;
             }
 
-            // Mismo artículo con el mismo vencimiento: se suma a la fila que ya está, en vez de repetirla.
             object vence = chkVence.Checked ? (object)dtpVencimiento.Value.Date : DBNull.Value;
             foreach (DataRow existente in tablaLista.Rows)
             {
@@ -309,7 +304,6 @@ namespace ManosSolidarias
 
         private void QuitarDeLista(object sender, EventArgs e)
         {
-            // Se busca la fila real de la tabla: si la grilla está ordenada, su posición no coincide.
             if (dgvLista.CurrentRow != null)
             {
                 DataRowView vista = dgvLista.CurrentRow.DataBoundItem as DataRowView;

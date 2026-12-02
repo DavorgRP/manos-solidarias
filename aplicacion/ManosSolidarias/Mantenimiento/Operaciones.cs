@@ -7,12 +7,8 @@ using Microsoft.Data.SqlClient;
 
 namespace ManosSolidarias
 {
-    // Registrar, modificar y eliminar un registro de cualquier tabla.
-    // Lo usan el módulo Mantenimiento y también Familias y Administración, para que
-    // la advertencia al eliminar y las ventanas de edición sean las mismas en todo el sistema.
     public static class Operaciones
     {
-        // Devuelve true si se registró. idCreado queda en 0 si el procedimiento no devuelve el Id.
         public static bool Nuevo(IWin32Window ventana, Entidad entidad, int? idPadre, out int idCreado)
         {
             idCreado = 0;
@@ -34,7 +30,6 @@ namespace ManosSolidarias
             return false;
         }
 
-        // fila = fila de la grilla; solo se usa cuando la tabla no tiene sp_Obtener (puede ser null).
         public static bool Modificar(IWin32Window ventana, Entidad entidad, int id, int? idPadre, DataRow fila)
         {
             try
@@ -76,7 +71,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Siempre advierte antes de eliminar. resumen = datos del registro, para que se vea bien qué se elimina.
         public static bool Eliminar(IWin32Window ventana, Entidad entidad, int id, string resumen)
         {
             List<SqlParameter> ps = new List<SqlParameter>();
@@ -103,7 +97,16 @@ namespace ManosSolidarias
                         return false;
                     }
                     ps.Add(BaseDatos.P("@Motivo", advertencia.Motivo));
-                    ps.Add(BaseDatos.P("@Contrasena", advertencia.Contrasena));
+                    try
+                    {
+                        byte[] hashConfirmacion = Seguridad.HashDeUsuario(Sesion.NombreUsuario, advertencia.Contrasena);
+                        ps.Add(BaseDatos.Binario("@ContrasenaHash", Seguridad.LargoHash, hashConfirmacion));
+                    }
+                    catch (Exception ex)
+                    {
+                        Mensaje.Error(ex);
+                        return false;
+                    }
                 }
             }
 
@@ -111,7 +114,6 @@ namespace ManosSolidarias
             {
                 DataTable resultado = BaseDatos.EjecutarConResultado(entidad.SpEliminar, ps.ToArray());
 
-                // Usuarios y sucursales devuelven un mensaje: "se eliminó" o "quedó desactivado".
                 if (resultado.Rows.Count > 0 && resultado.Columns.Contains("Resultado"))
                 {
                     Mensaje.Exito(Convert.ToString(resultado.Rows[0]["Resultado"]));
@@ -129,7 +131,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Texto con los primeros datos de una fila, para mostrar en la advertencia.
         public static string Resumen(DataRow fila)
         {
             StringBuilder texto = new StringBuilder();

@@ -3,6 +3,7 @@ namespace ManosSolidarias
     public static class Sesion
     {
         public static int IdUsuario;
+        public static string NombreUsuario;
         public static string NombreCompleto;
         public static string Rol;
         public static int Nivel;
@@ -10,6 +11,10 @@ namespace ManosSolidarias
         public static string Sucursal;
         public static int IdDepartamento;
         public static string Departamento;
+
+        public static int MinutosInactividad = 10;
+
+        public static string MotivoCierre;
 
         public static bool EsAdministrador
         {
@@ -26,13 +31,11 @@ namespace ManosSolidarias
             get { return Nivel >= 3; }
         }
 
-        // El Administrador ve todo el país (null); los demás, solo su departamento.
         public static object DepartamentoVisible
         {
             get { return EsAdministrador ? null : (object)IdDepartamento; }
         }
 
-        // El Administrador ve todas las sucursales (null); los demás, solo la suya.
         public static object SucursalVisible
         {
             get { return EsAdministrador ? null : (object)IdSucursal; }
@@ -57,6 +60,7 @@ namespace ManosSolidarias
         public static void Cerrar()
         {
             IdUsuario = 0;
+            NombreUsuario = null;
             NombreCompleto = null;
             Rol = null;
             Nivel = 0;

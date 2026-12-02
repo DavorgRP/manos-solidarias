@@ -5,7 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Opción del menú lateral rojo: icono + texto en blanco. La opción activa se dibuja como una pastilla blanca con letra roja.
     public class OpcionMenu : Button
     {
         public string Icono = "";
@@ -53,7 +52,6 @@ namespace ManosSolidarias
         {
             Graphics g = pevent.Graphics;
 
-            // El fondo continúa el degradado del menú: se pinta el tramo que corresponde a la altura de esta opción.
             if (Parent != null && Parent.Height > 0)
             {
                 using (LinearGradientBrush fondo = new LinearGradientBrush(new Rectangle(0, -Top - 1, Width, Parent.Height + 2),

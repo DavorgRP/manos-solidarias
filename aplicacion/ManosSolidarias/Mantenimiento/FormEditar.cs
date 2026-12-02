@@ -8,13 +8,6 @@ using Microsoft.Data.SqlClient;
 
 namespace ManosSolidarias
 {
-    // Ventana para registrar o modificar un registro de cualquier tabla. Se arma sola con los campos de la Entidad.
-    //
-    // Diseño: encabezado con icono y título, una tarjeta blanca con los datos agrupados por secciones,
-    // cajas redondeadas que se marcan en rojo al escribir y los botones abajo a la derecha.
-    //
-    // Los campos con VisibleSi aparecen o se esconden según lo que se elija en otro campo: por ejemplo,
-    // el edificio, el piso y el número de departamento solo salen si la familia vive en "Departamento".
     public class FormEditar : Form
     {
         private const string Marcador = "Seleccione...";
@@ -40,14 +33,11 @@ namespace ManosSolidarias
         private readonly Dictionary<string, Label> etiquetas = new Dictionary<string, Label>();
         private readonly Dictionary<string, Label> asteriscos = new Dictionary<string, Label>();
         private readonly Dictionary<string, bool> ocultos = new Dictionary<string, bool>();
-        // Último valor que el programa puso solo en un campo (para saber si el usuario lo cambió a mano).
         private readonly Dictionary<string, string> rellenados = new Dictionary<string, string>();
         private readonly Panel tarjeta = new Panel();
 
-        // Id del registro recién creado (0 si el procedimiento no lo devuelve).
         public int IdCreado;
 
-        // id = null para registrar; valores = datos actuales del registro al modificar.
         public FormEditar(Entidad entidad, int? id, int? idPadre, Dictionary<string, object> valores)
         {
             this.entidad = entidad;
@@ -125,7 +115,6 @@ namespace ManosSolidarias
             Tema.Sombras(cuerpo);
             cuerpo.Controls.Add(tarjeta);
 
-            // Espacio debajo de la tarjeta, para que la sombra no quede cortada al desplazarse.
             Panel respiro = new Panel();
             respiro.BackColor = Tema.Crema;
             respiro.Size = new Size(1, 18);
@@ -134,14 +123,12 @@ namespace ManosSolidarias
 
             Panel pie = CrearPie();
 
-            // El panel que ocupa el resto (Fill) se agrega primero.
             Controls.Add(cuerpo);
             Controls.Add(pie);
             Controls.Add(encabezado);
 
             ActualizarVisibilidad();
 
-            // El cursor empieza en la primera caja de texto.
             foreach (Campo c in campos)
             {
                 if (controles.ContainsKey(c.Nombre) && controles[c.Nombre] is TextBox && !ocultos[c.Nombre])
@@ -152,8 +139,6 @@ namespace ManosSolidarias
             }
         }
 
-        // ---------- Encabezado y pie ----------
-
         private Panel CrearEncabezado(string titulo)
         {
             Panel encabezado = new Panel();
@@ -161,7 +146,6 @@ namespace ManosSolidarias
             encabezado.Height = AltoEncabezado;
             encabezado.BackColor = Color.White;
 
-            // Cuadro rojo redondeado con un icono: "+" al registrar, lápiz al modificar.
             string icono = creando ? "" : "";
             Panel insignia = new Panel();
             insignia.Location = new Point(20, 17);
@@ -232,10 +216,6 @@ namespace ManosSolidarias
             return pie;
         }
 
-        // ---------- Campos ----------
-
-        // Los campos cortos (números, fechas, teléfono y los marcados como "Medio") ocupan media fila,
-        // para que dos de ellos queden uno al lado del otro.
         private static bool OcupaMedia(Campo c)
         {
             if (c.Tipo == TipoCampo.Seccion || c.Tipo == TipoCampo.Booleano || c.Botones)
@@ -251,7 +231,6 @@ namespace ManosSolidarias
             return corto && c.Etiqueta.Length <= 34;
         }
 
-        // Marco redondeado alrededor de un control; se pinta de rojo mientras se escribe o se elige en él.
         private static Panel Marco(Control interior, int ancho, int x, int y)
         {
             Panel marco = new Panel();
@@ -287,7 +266,6 @@ namespace ManosSolidarias
             ocultos[c.Nombre] = false;
             tarjeta.Controls.Add(bloque);
 
-            // Título de sección: marca roja, texto y una línea fina.
             if (c.Tipo == TipoCampo.Seccion)
             {
                 Panel marca = new Panel();
@@ -445,7 +423,6 @@ namespace ManosSolidarias
                         }
                         if (c.Sugerencias != null)
                         {
-                            // Sugiere, mientras se escribe, los valores que ya existen en la base de datos.
                             AutoCompleteStringCollection conocidos = new AutoCompleteStringCollection();
                             foreach (string conocido in c.Sugerencias())
                             {
@@ -468,7 +445,6 @@ namespace ManosSolidarias
             }
             y += visible.Height;
 
-            // La ayuda de las cajas de texto se muestra dentro de la caja mientras está vacía; la de los demás, debajo.
             TextBox cajaDeTexto = valor as TextBox;
             if (c.Ayuda != null && cajaDeTexto != null)
             {
@@ -486,7 +462,6 @@ namespace ManosSolidarias
             controles[c.Nombre] = valor;
         }
 
-        // Coloca los bloques uno debajo de otro; dos campos cortos seguidos comparten la fila.
         private void Acomodar()
         {
             int y = 18;
@@ -540,7 +515,6 @@ namespace ManosSolidarias
                 }
             }
 
-            // La ventana crece o se achica según los campos que estén a la vista (con tope en el alto de la pantalla).
             int alto = AltoEncabezado + 16 + tarjeta.Height + 20 + AltoPie;
             int tope = Screen.PrimaryScreen.WorkingArea.Height - 90;
             int anchoVentana = AnchoTarjeta + 40;
@@ -562,8 +536,6 @@ namespace ManosSolidarias
             padre.Controls.CopyTo(lista, 0);
             return lista;
         }
-
-        // ---------- Poner y leer valores ----------
 
         private void Poner(Campo c, object valor)
         {
@@ -706,16 +678,12 @@ namespace ManosSolidarias
             }
         }
 
-        // ---------- Campos que aparecen o se esconden según otra opción ----------
-
         private void AlCambiarOpcion(object sender, EventArgs e)
         {
             RellenarDesde(sender);
             ActualizarVisibilidad();
         }
 
-        // Si el combo que cambió está configurado para rellenar otro campo (la comunidad rellena la zona),
-        // copia el dato, pero solo si ese campo está vacío o todavía tiene lo que el programa puso antes.
         private void RellenarDesde(object origen)
         {
             ComboBox combo = origen as ComboBox;
@@ -780,8 +748,6 @@ namespace ManosSolidarias
             }
             Acomodar();
         }
-
-        // ---------- Guardar ----------
 
         private void Guardar(object sender, EventArgs e)
         {

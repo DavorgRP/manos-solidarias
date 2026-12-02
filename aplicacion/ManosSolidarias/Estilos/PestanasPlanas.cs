@@ -4,7 +4,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Pestañas planas: la elegida va en rojo, sobre una pastilla rosada y con una línea roja debajo.
     public class PestanasPlanas : TabControl
     {
         public PestanasPlanas()
@@ -15,7 +14,6 @@ namespace ManosSolidarias
             ItemSize = new Size(140, 38);
         }
 
-        // Todas las pestañas toman el ancho de la que tiene el texto más largo.
         protected override void OnControlAdded(ControlEventArgs e)
         {
             base.OnControlAdded(e);

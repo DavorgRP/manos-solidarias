@@ -47,8 +47,6 @@ namespace ManosSolidarias
             Panel tarjeta = Tema.Tarjeta("1. Familia", 20, 60, 420, 216);
             Controls.Add(tarjeta);
 
-            // La dirección ahora es detallada (zona, calle, número y si vive en casa o en departamento),
-            // por eso se pide en una ventana aparte que muestra los datos que corresponden a cada caso.
             Button btnRegistrar = Tema.BotonPrincipal("Registrar familia nueva", 392);
             btnRegistrar.Location = new Point(14, 52);
             btnRegistrar.Click += RegistrarFamilia;
@@ -94,7 +92,6 @@ namespace ManosSolidarias
 
             txtDocumento = Tema.Caja(160);
             txtDocumento.MaxLength = 20;
-            // Si el carnet ya existe en la base, se avisa y se ofrece ir a esa familia en vez de volver a registrarlo.
             txtDocumento.Leave += RevisarCarnet;
             Tema.Fila(tarjeta, "Carnet (CI)", txtDocumento, ref y);
 
@@ -161,7 +158,6 @@ namespace ManosSolidarias
             dgvFamilias.SelectionChanged += SeleccionarFamilia;
             dgvFamilias.CellClick += delegate (object s, DataGridViewCellEventArgs e)
             {
-                // Permite volver a elegir la fila que ya estaba marcada (por ejemplo, después de registrar otra familia).
                 object valor = Tema.ValorFila(dgvFamilias, "Id Familia");
                 if (e.RowIndex >= 0 && valor != null && Convert.ToInt32(valor) != idFamilia)
                 {
@@ -227,7 +223,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Busca el carnet en la base. Si la persona ya está registrada no hace falta volver a escribir sus datos.
         private void RevisarCarnet(object sender, EventArgs e)
         {
             string carnet = txtDocumento.Text.Trim().ToUpper();
@@ -270,7 +265,6 @@ namespace ManosSolidarias
 
         private void RegistrarFamilia(object sender, EventArgs e)
         {
-            // La ventana pregunta si la familia vive en Casa o en Departamento y muestra los datos de cada caso.
             int idNueva;
             if (!Operaciones.Nuevo(this, Catalogo.Familias(), null, out idNueva) || idNueva == 0)
             {
@@ -278,7 +272,6 @@ namespace ManosSolidarias
             }
 
             idFamilia = idNueva;
-            // Se desmarca la lista sin que eso vuelva a elegir la familia anterior.
             cargandoLista = true;
             dgvFamilias.ClearSelection();
             cargandoLista = false;
@@ -323,7 +316,6 @@ namespace ManosSolidarias
             lblFamilia.Text = "Primero registre o seleccione una familia.";
             lblDireccion.Text = "Seleccione una familia para ver su dirección.";
 
-            // Se vuelve a cargar la lista para que la familia eliminada ya no aparezca.
             try
             {
                 if (mostrandoPorAtender)
@@ -353,7 +345,6 @@ namespace ManosSolidarias
             if (Operaciones.Modificar(this, Catalogo.Integrantes(), Convert.ToInt32(idIntegrante), idFamilia, null))
             {
                 CargarDetalle();
-                // Cambiar la edad o la salud de un integrante puede cambiar el puntaje de la familia.
                 RecargarLista();
             }
         }
@@ -377,7 +368,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Arma el texto de la dirección detallada de la familia elegida.
         private void MostrarDireccion()
         {
             DataTable datos = BaseDatos.Consultar("sp_ObtenerFamilia", BaseDatos.Entero("@IdFamilia", idFamilia));
@@ -451,7 +441,6 @@ namespace ManosSolidarias
                 chkEnfermedad.Checked = false;
                 chkDiscapacidad.Checked = false;
                 CargarDetalle();
-                // El nuevo integrante puede cambiar el puntaje: se refresca la lista sin perder la familia elegida.
                 RecargarLista();
                 txtNombres.Focus();
             }
@@ -510,7 +499,6 @@ namespace ManosSolidarias
                 BaseDatos.Entero("@IdDepartamento", Sesion.IdDepartamento));
         }
 
-        // Muestra la lista y, si se indica una familia, la deja marcada (así un refresco no cambia la familia elegida).
         private void MostrarFamilias(DataTable tabla, int idASeleccionar)
         {
             cargandoLista = true;
@@ -585,7 +573,6 @@ namespace ManosSolidarias
                 return;
             }
 
-            // La prioridad solo se conoce si la fila marcada en la lista es la misma familia elegida.
             object idEnLista = Tema.ValorFila(dgvFamilias, "Id Familia");
             object prioridad = idEnLista != null && Convert.ToInt32(idEnLista) == idFamilia ? Tema.ValorFila(dgvFamilias, "Prioridad") : null;
             string textoPrioridad = prioridad == null ? "(familia recién registrada; búsquela para verla)" : prioridad.ToString();
@@ -628,7 +615,6 @@ namespace ManosSolidarias
                     texto += " · ¡falta el jefe de hogar!";
                 }
                 lblFamilia.Text = texto;
-                // Mientras la familia no tenga jefe de hogar, la casilla queda marcada para el siguiente integrante.
                 chkJefe.Checked = !tieneJefe;
             }
             catch (Exception ex)

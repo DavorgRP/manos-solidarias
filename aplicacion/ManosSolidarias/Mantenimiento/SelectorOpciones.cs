@@ -5,8 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Elección entre pocas opciones con botones grandes, uno al lado del otro (por ejemplo "Casa" o "Departamento").
-    // La opción elegida queda en rojo; las demás, en blanco.
     public class SelectorOpciones : Panel
     {
         private readonly List<BotonRedondo> botones = new List<BotonRedondo>();
@@ -35,7 +33,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Opción elegida (null si todavía no se eligió ninguna).
         public string Valor
         {
             get { return valor; }

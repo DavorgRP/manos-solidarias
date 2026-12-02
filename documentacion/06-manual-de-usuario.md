@@ -1,10 +1,17 @@
-# 06 · Manual de usuario (versión 11)
+# 06 · Manual de usuario (versión 13)
 
 > Las capturas se tomaron con los datos de prueba del script 2.
 
 ## 1. Iniciar sesión y notificaciones
 
-Escriba su usuario y contraseña. Se abre la ventana de avisos según su rol; con **doble clic** (o **Ir a la tarea**) el sistema lo lleva a la pantalla exacta.
+Escriba su usuario y contraseña. Si aparece **⚠ Bloq Mayús está activado**, desactívelo antes de escribir.
+
+- **Primer ingreso (V12):** si entra con una contraseña temporal, se abre **Cree su contraseña**. Escriba una nueva que cumpla las reglas (la ventana avisa en vivo si le falta algo) y presione **Guardar contraseña**.
+- **Si se equivoca:** debe esperar unos segundos antes de volver a intentar. Después de 5 intentos fallidos la cuenta se bloquea 15 minutos.
+- **Mi contraseña:** en el menú izquierdo, encima de *Cerrar sesión*, puede cambiar su contraseña cuando quiera.
+- **Inactividad:** si deja el programa 10 minutos sin usar, la sesión se cierra sola y debe volver a ingresar.
+
+Después de ingresar se abre la ventana de avisos según su rol; con **doble clic** (o **Ir a la tarea**) el sistema lo lleva a la pantalla exacta.
 
 ![Notificaciones](img/v11_notificaciones.png)
 

@@ -40,7 +40,7 @@ EVENTO btnEliminar.Click
    mostrar FormConfirmarEliminar (resumen de datos relacionados)
    SI el usuario cancela → SALIR
    INTENTAR
-      sp_EliminarX(Id, IdUsuario, Motivo, Contraseña)
+      sp_EliminarX(Id, IdUsuario, Motivo, HashDeContraseña)
          sp_ValidarEliminacion  → error 50041 (contraseña) o 50042 (motivo)
          revisar datos relacionados → borrar o desactivar
          sp_AnotarHistorial('Eliminación', motivo)
@@ -65,8 +65,11 @@ EVENTO btnEliminar.Click
 ## 5. Seguridad
 
 - **Contra inyección SQL:** todas las llamadas usan `CommandType.StoredProcedure` y `SqlParameter`.
-- **Mínimo privilegio:** el rol `rol_aplicacion` solo tiene `EXECUTE`.
-- **Contraseñas cifradas:** `HASHBYTES('SHA2_256')`; para eliminar se vuelve a pedir la contraseña.
+- **Mínimo privilegio:** el rol `rol_aplicacion` solo tiene `EXECUTE` y tiene prohibido (`DENY`) leer o cambiar las tablas (V12).
+- **Contraseñas (V12):** el programa calcula PBKDF2-SHA256 con una sal por usuario (`Datos/Seguridad.cs`) y solo envía ese hash; la base guarda `SHA2_256` del hash. Para eliminar se vuelve a pedir la contraseña.
+- **Ingreso (V12):** bloqueo después de 5 intentos, nombres como `admin` prohibidos, contraseña temporal obligatoria de cambiar y cierre de sesión por inactividad (`Datos/Inactividad.cs`).
+- **Conexión (V12):** `Encrypt=True` y `conexion.txt` cifrado con DPAPI; los errores técnicos se guardan en un archivo y no se muestran en pantalla.
+- El detalle completo está en [08 · Seguridad](08-seguridad.md).
 - **Permisos en dos lugares:** la interfaz oculta lo que no corresponde y la base rechaza la acción.
 - **Atomicidad:** donaciones y entregas con varios productos se guardan en una sola transacción.
 - **Trazabilidad:** toda modificación o eliminación queda en `Historial` con su motivo.

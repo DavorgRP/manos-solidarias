@@ -1,9 +1,18 @@
 using System;
+using System.IO;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 
 namespace ManosSolidarias
 {
+    public class AvisoUsuario : Exception
+    {
+        public AvisoUsuario(string texto) : base(texto)
+        {
+        }
+    }
+
     public static class Mensaje
     {
         private const string TituloVentana = "Manos Solidarias";
@@ -23,7 +32,6 @@ namespace ManosSolidarias
             return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         }
 
-        // Para acciones que no se pueden deshacer (eliminar): icono de advertencia y "No" como respuesta por defecto.
         public static bool ConfirmarPeligro(string texto)
         {
             return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
@@ -32,6 +40,12 @@ namespace ManosSolidarias
 
         public static void Error(Exception ex)
         {
+            if (ex is AvisoUsuario)
+            {
+                Aviso(ex.Message);
+                return;
+            }
+
             SqlException errorSql = ex as SqlException;
             if (errorSql != null)
             {
@@ -68,17 +82,49 @@ namespace ManosSolidarias
                 }
                 if (EsErrorDeConexion(errorSql.Number))
                 {
+                    string codigoConexion = Anotar(ex);
                     MessageBox.Show("No se pudo conectar con la base de datos.\n\n" +
-                        "Verifique que SQL Server esté encendido, que exista la base ManosSolidariasDB_V10 y que la conexión " +
-                        "escrita en el archivo " + BaseDatos.ArchivoConexion + " (junto al programa) sea correcta.\n\nDetalle: " + errorSql.Message,
+                        "Verifique que SQL Server esté encendido, que exista la base ManosSolidariasDB_V13 y que la conexión " +
+                        "escrita en el archivo " + BaseDatos.ArchivoConexion + " (junto al programa) sea correcta.\n\n" +
+                        "Código para soporte: " + codigoConexion,
                         TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                MessageBox.Show("No se pudo trabajar con la base de datos.\n\n" + errorSql.Message, TituloVentana,
+                if (errorSql.Number == 229 || errorSql.Number == 230)
+                {
+                    Anotar(ex);
+                    Aviso("Su cuenta de la base de datos no tiene permiso para esta acción.");
+                    return;
+                }
+                string codigoSql = Anotar(ex);
+                MessageBox.Show("No se pudo trabajar con la base de datos.\n\nCódigo para soporte: " + codigoSql, TituloVentana,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            MessageBox.Show("Ocurrió un error inesperado.\n\n" + ex.Message, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string codigo = Anotar(ex);
+            MessageBox.Show("Ocurrió un error inesperado.\n\nCódigo para soporte: " + codigo, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private static string Anotar(Exception ex)
+        {
+            string codigo = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            try
+            {
+                string carpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ManosSolidarias");
+                Directory.CreateDirectory(carpeta);
+                string ruta = Path.Combine(carpeta, "errores.log");
+                FileInfo archivo = new FileInfo(ruta);
+                if (archivo.Exists && archivo.Length > 1024 * 1024)
+                {
+                    archivo.Delete();
+                }
+                File.AppendAllText(ruta, "[" + codigo + "] usuario " + Sesion.IdUsuario + Environment.NewLine + ex + Environment.NewLine + Environment.NewLine,
+                    Encoding.UTF8);
+            }
+            catch (Exception)
+            {
+            }
+            return codigo;
         }
 
         private static bool EsErrorDeConexion(int numero)

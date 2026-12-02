@@ -190,8 +190,6 @@ namespace ManosSolidarias
             pagina.Controls.Add(btnEnviarSolicitud);
         }
 
-        // Deja marcada la primera transferencia que espera una acción de esta sucursal:
-        // "PorResponder" = solicitudes que otra sucursal nos hizo; "PorRecibir" = envíos que debemos confirmar.
         public override void IrATarea(string tarea)
         {
             string estado;
@@ -377,7 +375,6 @@ namespace ManosSolidarias
                 Mensaje.Aviso("Una solicitud solo puede pedirse a una sucursal. Envíe esta solicitud primero o quite los lotes de la lista.");
                 return;
             }
-            // Si el lote ya está en la solicitud se suma a esa fila (la base no acepta el mismo lote dos veces).
             DataRow existente = null;
             foreach (DataRow anotada in tablaSolicitud.Rows)
             {
@@ -419,7 +416,6 @@ namespace ManosSolidarias
             {
                 return;
             }
-            // Se busca la fila real de la tabla: si la grilla está ordenada, su posición no coincide.
             DataRowView vista = dgvSolicitud.CurrentRow.DataBoundItem as DataRowView;
             if (vista == null)
             {
@@ -428,7 +424,6 @@ namespace ManosSolidarias
             tablaSolicitud.Rows.Remove(vista.Row);
             if (tablaSolicitud.Rows.Count == 0)
             {
-                // Lista vacía: ya se puede pedir a otra sucursal.
                 idSucursalOrigen = 0;
                 lblOrigen.Text = "Origen: (sin elegir)";
             }

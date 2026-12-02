@@ -5,13 +5,8 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Aquí se describe cada tabla del sistema: qué procedimientos usa y qué datos pide su formulario.
-    // Para cambiar un formulario basta con cambiar su lista de campos.
     public static class Catalogo
     {
-        // ==================================================================
-        // Utilidades
-        // ==================================================================
         private static string S(DataRow r, string columna)
         {
             return Convert.ToString(r[columna]);
@@ -36,9 +31,6 @@ namespace ManosSolidarias
             origen.Recargar();
         }
 
-        // ==================================================================
-        // Fuentes de los combos
-        // ==================================================================
         private static List<Opcion> FDepartamentos(int? padre)
         {
             return Opciones(BaseDatos.Consultar("sp_ListarDepartamentos"), "Id Departamento", r => S(r, "Departamento"));
@@ -57,20 +49,15 @@ namespace ManosSolidarias
             foreach (DataRow r in comunidades.Rows)
             {
                 Opcion opcion = new Opcion(r["Id Comunidad"], S(r, "Comunidad") + " (" + S(r, "Municipio") + ")");
-                // Al elegir la comunidad, su nombre se propone como zona (casi siempre coinciden).
                 opcion.Dato = S(r, "Comunidad");
                 lista.Add(opcion);
             }
             return lista;
         }
 
-        // ==================================================================
-        // Datos que ya existen en la base, para sugerirlos mientras se escribe
-        // ==================================================================
         private static DataTable familiasConocidas;
         private static DateTime familiasCargadas = DateTime.MinValue;
 
-        // Las direcciones de las familias ya registradas (se vuelven a leer si pasó más de medio minuto).
         private static DataTable FamiliasConocidas()
         {
             if (familiasConocidas == null || (DateTime.Now - familiasCargadas).TotalSeconds > 30)
@@ -81,8 +68,6 @@ namespace ManosSolidarias
             return familiasConocidas;
         }
 
-        // La dirección llega armada así: "Zona X, Calle Y N.º 123 (Departamento: Edificio Z, piso 2, dpto. 2B)".
-        // parte: 0 = zona, 1 = calle, 2 = nombre del edificio.
         private static List<string> PartesDeDireccion(int parte)
         {
             List<string> valores = new List<string>();
@@ -119,7 +104,6 @@ namespace ManosSolidarias
             }
             catch (Exception)
             {
-                // Las sugerencias son una ayuda: si no se pueden leer, el formulario funciona igual.
             }
             return valores;
         }
@@ -243,7 +227,6 @@ namespace ManosSolidarias
             return LotesDe(Sesion.IdSucursal);
         }
 
-        // Lotes de la sucursal de la entrega (el padre es la entrega).
         private static List<Opcion> FLotesEntrega(int? padre)
         {
             DataTable t = BaseDatos.Consultar("sp_ObtenerEntrega", BaseDatos.P("@IdEntrega", padre.Value));
@@ -254,7 +237,6 @@ namespace ManosSolidarias
             return LotesDe(Convert.ToInt32(t.Rows[0]["IdSucursal"]));
         }
 
-        // Lotes de la sucursal de origen de la transferencia (el padre es la transferencia).
         private static List<Opcion> FLotesOrigen(int? padre)
         {
             DataTable t = BaseDatos.Consultar("sp_ObtenerTransferencia", BaseDatos.P("@IdTransferencia", padre.Value));
@@ -265,10 +247,6 @@ namespace ManosSolidarias
             return LotesDe(Convert.ToInt32(t.Rows[0]["IdSucursalOrigen"]));
         }
 
-        // ==================================================================
-        // Dirección detallada
-        // ==================================================================
-        // comunidad: si se indica, el combo de comunidad va dentro de la sección Dirección (así es en Familias).
         private static void AgregarDireccion(Entidad e, bool esFamilia, Campo comunidad)
         {
             e.Campos.Add(C.Seccion("Dirección"));
@@ -281,7 +259,6 @@ namespace ManosSolidarias
 
             if (esFamilia)
             {
-                // Dos opciones con botones: según la que se elija se piden datos distintos.
                 e.Campos.Add(C.Lista("TipoInmueble", "¿Dónde vive la familia?", "Casa", "Departamento").Inicial("Casa").ComoBotones());
                 e.Campos.Add(C.Texto("NumeroPuerta", "Número de la casa", 10).MitadDeAncho()
                     .EtiquetaSi("TipoInmueble", "Departamento", "Número de puerta del edificio")
@@ -307,9 +284,6 @@ namespace ManosSolidarias
             e.Campos.Add(C.Seccion("Contacto"));
         }
 
-        // ==================================================================
-        // TERRITORIO
-        // ==================================================================
         public static Entidad Departamentos()
         {
             Entidad e = new Entidad();
@@ -392,9 +366,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // SEGURIDAD
-        // ==================================================================
         public static Entidad Roles()
         {
             Entidad e = new Entidad();
@@ -415,24 +386,48 @@ namespace ManosSolidarias
             return e;
         }
 
-        // Ventana para cambiar la contraseña de un usuario.
+        private const string AyudaContrasena = "Mínimo 10 caracteres con mayúscula, minúscula, número y símbolo, o una frase de 15 o más";
+
+        private static void PrepararContrasena(Dictionary<string, object> v, string campo, string nombreUsuario, out byte[] sal, out byte[] hash)
+        {
+            string clave = Convert.ToString(v[campo]);
+            if (clave != Convert.ToString(v["Repetir"]))
+            {
+                throw new AvisoUsuario("Las dos contraseñas no son iguales.");
+            }
+            string problema = Seguridad.RevisarContrasena(clave, nombreUsuario);
+            if (problema != null)
+            {
+                throw new AvisoUsuario(problema);
+            }
+            sal = Seguridad.NuevaSal();
+            hash = Seguridad.CalcularHash(clave, sal, Seguridad.IteracionesPorDefecto);
+        }
+
         public static Entidad DialogoContrasena(int idUsuario, string nombre)
         {
             Entidad e = new Entidad();
-            e.TituloEditar = "Cambiar contraseña de " + nombre;
+            e.TituloEditar = "Contraseña temporal para " + nombre;
             e.Singular = "contraseña";
-            e.Campos.Add(C.Clave("ContrasenaNueva", "Contraseña nueva").ConAyuda("Mínimo 8 caracteres"));
-            e.Campos.Add(C.Clave("Repetir", "Repita la contraseña nueva"));
+            e.Campos.Add(C.Clave("ContrasenaNueva", "Contraseña temporal").ConAyuda(AyudaContrasena));
+            e.Campos.Add(C.Clave("Repetir", "Repita la contraseña temporal"));
             e.RegistrarEspecial = delegate (Dictionary<string, object> v, int? padre)
             {
-                if (Convert.ToString(v["ContrasenaNueva"]) != Convert.ToString(v["Repetir"]))
+                byte[] sal, hash;
+                PrepararContrasena(v, "ContrasenaNueva", nombre, out sal, out hash);
+                try
                 {
-                    throw new Exception("Las dos contraseñas no son iguales.");
+                    BaseDatos.Ejecutar("sp_CambiarContrasena",
+                        BaseDatos.Entero("@IdUsuario", idUsuario),
+                        BaseDatos.Binario("@ContrasenaSal", Seguridad.LargoSal, sal),
+                        BaseDatos.Binario("@ContrasenaHash", Seguridad.LargoHash, hash),
+                        BaseDatos.Entero("@Iteraciones", Seguridad.IteracionesPorDefecto),
+                        BaseDatos.Entero("@IdUsuarioAdmin", Sesion.IdUsuario));
                 }
-                BaseDatos.Ejecutar("sp_CambiarContrasena",
-                    BaseDatos.P("@IdUsuario", idUsuario),
-                    BaseDatos.P("@ContrasenaNueva", v["ContrasenaNueva"]),
-                    BaseDatos.P("@IdUsuarioAdmin", Sesion.IdUsuario));
+                finally
+                {
+                    Seguridad.Borrar(hash);
+                }
             };
             return e;
         }
@@ -459,14 +454,68 @@ namespace ManosSolidarias
             e.Campos.Add(C.Texto("Apellidos", "Apellidos", 80).MitadDeAncho());
             e.Campos.Add(C.Combo("IdRol", "Rol", FRoles).MitadDeAncho());
             e.Campos.Add(C.Combo("IdSucursal", "Sucursal", FSucursales).MitadDeAncho());
-            e.Campos.Add(C.Clave("Contrasena", "Contraseña").SoloAlCrear().ConAyuda("Mínimo 8 caracteres"));
+            e.Campos.Add(C.Clave("Contrasena", "Contraseña temporal").SoloAlCrear().ConAyuda(AyudaContrasena));
+            e.Campos.Add(C.Clave("Repetir", "Repita la contraseña").SoloAlCrear());
             e.Campos.Add(C.SiNo("Activo", "¿El usuario está activo?").SoloAlModificar());
+
+            e.RegistrarEspecial = delegate (Dictionary<string, object> v, int? padre)
+            {
+                string nombreUsuario = Convert.ToString(v["NombreUsuario"]).Trim();
+                if (Seguridad.NombreUsuarioProhibido(nombreUsuario))
+                {
+                    throw new AvisoUsuario("Ese nombre de usuario no está permitido porque es muy fácil de adivinar (por ejemplo admin o root).");
+                }
+                byte[] sal, hash;
+                PrepararContrasena(v, "Contrasena", nombreUsuario, out sal, out hash);
+                try
+                {
+                    BaseDatos.EjecutarConResultado("sp_RegistrarUsuario",
+                        BaseDatos.Entero("@IdUsuarioAdmin", Sesion.IdUsuario),
+                        BaseDatos.Entero("@IdRol", v["IdRol"]),
+                        BaseDatos.Entero("@IdSucursal", v["IdSucursal"]),
+                        BaseDatos.Texto("@NombreUsuario", 30, nombreUsuario),
+                        BaseDatos.Texto("@Nombres", 60, Convert.ToString(v["Nombres"])),
+                        BaseDatos.Texto("@Apellidos", 80, Convert.ToString(v["Apellidos"])),
+                        BaseDatos.Binario("@ContrasenaSal", Seguridad.LargoSal, sal),
+                        BaseDatos.Binario("@ContrasenaHash", Seguridad.LargoHash, hash),
+                        BaseDatos.Entero("@Iteraciones", Seguridad.IteracionesPorDefecto));
+                }
+                finally
+                {
+                    Seguridad.Borrar(hash);
+                }
+            };
+
             e.Acciones.Add(new Accion("Cambiar contraseña", delegate (ControlTabla origen, DataRow r)
             {
-                int idCreado;
-                if (Operaciones.Nuevo(origen.FindForm(), DialogoContrasena(Convert.ToInt32(r["Id Usuario"]), S(r, "Usuario")), null, out idCreado))
+                int idElegido = Convert.ToInt32(r["Id Usuario"]);
+                if (idElegido == Sesion.IdUsuario)
                 {
-                    Mensaje.Exito("La contraseña de " + S(r, "Usuario") + " fue cambiada.");
+                    using (FormCambiarContrasena propia = new FormCambiarContrasena(false, null))
+                    {
+                        propia.ShowDialog(origen.FindForm());
+                    }
+                    return;
+                }
+                int idCreado;
+                if (Operaciones.Nuevo(origen.FindForm(), DialogoContrasena(idElegido, S(r, "Usuario")), null, out idCreado))
+                {
+                    Mensaje.Exito("Se asignó una contraseña temporal a " + S(r, "Usuario") + ". Deberá cambiarla cuando ingrese.");
+                }
+            }));
+            e.Acciones.Add(new Accion("Desbloquear", delegate (ControlTabla origen, DataRow r)
+            {
+                try
+                {
+                    BaseDatos.Ejecutar("sp_DesbloquearUsuario",
+                        BaseDatos.Entero("@IdUsuario", r["Id Usuario"]),
+                        BaseDatos.Entero("@IdUsuarioAdmin", Sesion.IdUsuario));
+                    Mensaje.Exito("La cuenta de " + S(r, "Usuario") + " fue desbloqueada.");
+                    origen.Recargar();
+                }
+                catch (Exception ex)
+                {
+                    Mensaje.Error(ex);
                 }
             }));
             return e;
@@ -492,9 +541,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // FAMILIAS
-        // ==================================================================
         public static Entidad Integrantes()
         {
             Entidad e = new Entidad();
@@ -583,9 +629,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // EMERGENCIAS Y CAMPAÑAS
-        // ==================================================================
         public static Entidad Emergencias()
         {
             Entidad e = new Entidad();
@@ -632,9 +675,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // INVENTARIO
-        // ==================================================================
         public static Entidad Categorias()
         {
             Entidad e = new Entidad();
@@ -693,9 +733,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // DONACIONES
-        // ==================================================================
         public static Entidad Donantes()
         {
             Entidad e = new Entidad();
@@ -762,9 +799,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // ENTREGAS
-        // ==================================================================
         public static Entidad DetalleEntrega()
         {
             Entidad e = new Entidad();
@@ -809,9 +843,6 @@ namespace ManosSolidarias
             return e;
         }
 
-        // ==================================================================
-        // TRANSFERENCIAS
-        // ==================================================================
         public static Entidad DetalleTransferencia()
         {
             Entidad e = new Entidad();

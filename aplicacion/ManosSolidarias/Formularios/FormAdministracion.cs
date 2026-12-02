@@ -5,8 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Tareas de supervisores y administradores que la base de datos ya permitía pero que no tenían pantalla:
-    // registrar instituciones y campañas, cerrar emergencias y (solo el Administrador) crear usuarios.
     public class FormAdministracion : FormBase
     {
         private TabControl pestanas;
@@ -56,7 +54,6 @@ namespace ManosSolidarias
 
         public override void IrATarea(string tarea)
         {
-            // La pestaña "Cerrar emergencias" es la tercera.
             if (tarea == "Emergencias" && pestanas.TabPages.Count > 2)
             {
                 pestanas.SelectedIndex = 2;
@@ -86,7 +83,6 @@ namespace ManosSolidarias
             return grilla;
         }
 
-        // El Administrador trabaja con todo el país; el Supervisor, con su departamento.
         private static object Alcance()
         {
             if (Sesion.EsAdministrador)
@@ -106,15 +102,11 @@ namespace ManosSolidarias
             return combo.SelectedValue != null && combo.SelectedValue != DBNull.Value && !(combo.SelectedValue is DataRowView);
         }
 
-        // ---------- Instituciones ----------
-
         private void CrearInstituciones(TabPage pagina)
         {
             Panel tarjeta = Tema.Tarjeta("Instituciones", 10, 10, 430, 300);
             pagina.Controls.Add(tarjeta);
 
-            // La dirección de la institución ahora es detallada (zona, calle, número, tipo de inmueble),
-            // por eso los datos se piden en una ventana aparte.
             Label explicacion = Tema.Nota("Registre la institución con su dirección detallada: zona, calle, número de puerta " +
                 "y tipo de inmueble. Si está en un edificio se piden además el nombre del edificio y el piso.", 402);
             explicacion.Height = 62;
@@ -205,8 +197,6 @@ namespace ManosSolidarias
         {
             dgvInstituciones.DataSource = BaseDatos.Consultar("sp_ListarInstituciones", BaseDatos.Entero("@IdDepartamento", Alcance()));
         }
-
-        // ---------- Campañas ----------
 
         private void CrearCampanas(TabPage pagina)
         {
@@ -321,8 +311,6 @@ namespace ManosSolidarias
             dgvCampanas.DataSource = BaseDatos.Consultar("sp_ListarCampanas", BaseDatos.Entero("@IdSucursal", SucursalDeCampana()));
         }
 
-        // ---------- Emergencias ----------
-
         private void CrearEmergencias(TabPage pagina)
         {
             Label lblTitulo = Tema.Nota("Emergencias activas en " + TextoAlcance() + ". Seleccione la que ya terminó para cerrarla.", 950);
@@ -425,8 +413,6 @@ namespace ManosSolidarias
                 "Id Emergencia", "Emergencia", "(Campaña regular, sin emergencia)");
         }
 
-        // ---------- Usuarios (solo Administrador) ----------
-
         private void CrearUsuarios(TabPage pagina)
         {
             Panel tarjeta = Tema.Tarjeta("Crear usuario", 10, 10, 430, 380);
@@ -452,12 +438,12 @@ namespace ManosSolidarias
             Tema.Fila(tarjeta, "Usuario", txtUsuario, ref y);
 
             txtContrasena = Tema.Caja(180);
-            txtContrasena.MaxLength = 50;
+            txtContrasena.MaxLength = Seguridad.LargoMaximo;
             txtContrasena.UseSystemPasswordChar = true;
             Tema.Fila(tarjeta, "Contraseña", txtContrasena, ref y);
 
             txtRepetir = Tema.Caja(180);
-            txtRepetir.MaxLength = 50;
+            txtRepetir.MaxLength = Seguridad.LargoMaximo;
             txtRepetir.UseSystemPasswordChar = true;
             Tema.Fila(tarjeta, "Repetir", txtRepetir, ref y);
 
@@ -466,8 +452,10 @@ namespace ManosSolidarias
             btnGuardar.Click += RegistrarUsuario;
             tarjeta.Controls.Add(btnGuardar);
 
-            Label nota = Tema.Nota("El usuario debe tener al menos 4 letras y la contraseña al menos 8 caracteres.", 430);
+            Label nota = Tema.Nota("Usuario: al menos 4 letras, sin espacios (no se permiten admin, root, sa…). Contraseña temporal: " +
+                "al menos 10 caracteres con mayúscula, minúscula, número y símbolo (o una frase de 15 o más). El usuario la cambiará al ingresar.", 430);
             nota.Location = new Point(10, 400);
+            nota.Height = 66;
             pagina.Controls.Add(nota);
 
             dgvRoles = GrillaDerecha(pagina, "Qué puede hacer cada rol");
@@ -498,9 +486,16 @@ namespace ManosSolidarias
                 txtUsuario.Focus();
                 return;
             }
-            if (txtContrasena.Text.Length < 8 || txtContrasena.Text != txtContrasena.Text.Trim())
+            if (Seguridad.NombreUsuarioProhibido(usuario))
             {
-                Mensaje.Aviso("La contraseña debe tener al menos 8 caracteres y no puede empezar ni terminar con espacios.");
+                Mensaje.Aviso("Ese nombre de usuario no está permitido porque es muy fácil de adivinar (por ejemplo admin o root).");
+                txtUsuario.Focus();
+                return;
+            }
+            string problema = Seguridad.RevisarContrasena(txtContrasena.Text, usuario);
+            if (problema != null)
+            {
+                Mensaje.Aviso(problema);
                 txtContrasena.Focus();
                 return;
             }
@@ -516,6 +511,8 @@ namespace ManosSolidarias
                 return;
             }
 
+            byte[] sal = Seguridad.NuevaSal();
+            byte[] hash = Seguridad.CalcularHash(txtContrasena.Text, sal, Seguridad.IteracionesPorDefecto);
             try
             {
                 BaseDatos.Escalar("sp_RegistrarUsuario",
@@ -525,9 +522,11 @@ namespace ManosSolidarias
                     BaseDatos.Texto("@NombreUsuario", 30, usuario),
                     BaseDatos.Texto("@Nombres", 60, txtNombres.Text),
                     BaseDatos.Texto("@Apellidos", 80, txtApellidos.Text),
-                    BaseDatos.Texto("@Contrasena", 50, txtContrasena.Text));
+                    BaseDatos.Binario("@ContrasenaSal", Seguridad.LargoSal, sal),
+                    BaseDatos.Binario("@ContrasenaHash", Seguridad.LargoHash, hash),
+                    BaseDatos.Entero("@Iteraciones", Seguridad.IteracionesPorDefecto));
 
-                Mensaje.Exito("Usuario \"" + usuario + "\" creado. Ya puede iniciar sesión con su contraseña.");
+                Mensaje.Exito("Usuario \"" + usuario + "\" creado. Al ingresar por primera vez deberá cambiar la contraseña temporal.");
                 txtNombres.Clear();
                 txtApellidos.Clear();
                 txtUsuario.Clear();
@@ -538,9 +537,11 @@ namespace ManosSolidarias
             {
                 Mensaje.Error(ex);
             }
+            finally
+            {
+                Seguridad.Borrar(hash);
+            }
         }
-
-        // ---------- Carga inicial ----------
 
         private void CargarTodo()
         {
@@ -548,7 +549,6 @@ namespace ManosSolidarias
             {
                 CargarInstituciones();
 
-                // La sucursal propia va primero; el Supervisor solo ve la suya.
                 DataTable sucursales = BaseDatos.Consultar("sp_ListarSucursales");
                 sucursales.Columns.Add("Orden", typeof(int), "IIF([Id Sucursal] = " + Sesion.IdSucursal + ", 0, 1)");
                 sucursales.DefaultView.Sort = "Orden, Sucursal";

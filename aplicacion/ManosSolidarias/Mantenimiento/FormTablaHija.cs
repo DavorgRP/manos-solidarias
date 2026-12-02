@@ -3,8 +3,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Ventana con la lista de una tabla "hija": los integrantes de una familia, los productos de una donación
-    // o de una entrega, y los lotes de una transferencia.
     public class FormTablaHija : Form
     {
         public FormTablaHija(Entidad entidad, int idPadre, string subtitulo)

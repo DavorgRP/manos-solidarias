@@ -4,9 +4,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Advertencia antes de eliminar. Muestra qué se va a eliminar y exige tres cosas:
-    // escribir el motivo, volver a escribir la contraseña y marcar que se entiende que no se puede deshacer.
-    // Después todavía hace una última pregunta cuya respuesta por defecto es "No".
     public class FormConfirmarEliminar : Form
     {
         private readonly TextBox txtMotivo;
@@ -97,7 +94,7 @@ namespace ManosSolidarias
 
             txtClave = Tema.Caja(260);
             txtClave.UseSystemPasswordChar = true;
-            txtClave.MaxLength = 50;
+            txtClave.MaxLength = Seguridad.LargoMaximo;
             txtClave.Location = new Point(14, 308);
             txtClave.TextChanged += Revisar;
             tarjeta.Controls.Add(txtClave);
@@ -122,12 +119,10 @@ namespace ManosSolidarias
             Controls.Add(btnEliminar);
             Controls.Add(cabecera);
 
-            // Escape cancela. No hay botón por defecto: para eliminar hay que hacer clic a propósito.
             CancelButton = btnCancelar;
             ActiveControl = txtMotivo;
         }
 
-        // El botón "Sí, eliminar" solo se habilita cuando se cumplieron los tres pasos.
         private void Revisar(object sender, EventArgs e)
         {
             btnEliminar.Enabled = Motivo.Length >= 10 && Contrasena.Length > 0 && chkEntiendo.Checked;

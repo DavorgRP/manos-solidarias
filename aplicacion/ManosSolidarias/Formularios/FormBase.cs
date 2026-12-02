@@ -6,7 +6,6 @@ namespace ManosSolidarias
     public class FormBase : Form
     {
         protected Label lblTitulo;
-        // Barra roja corta debajo del título de cada módulo.
         protected Panel acentoTitulo;
 
         public FormBase(string titulo)
@@ -32,15 +31,11 @@ namespace ManosSolidarias
             Controls.Add(acentoTitulo);
         }
 
-        // Los módulos que arman una lista antes de registrar (entregas, donaciones, solicitudes)
-        // avisan aquí si hay algo sin guardar, para preguntar antes de salir del módulo.
         public virtual bool TieneCambiosPendientes
         {
             get { return false; }
         }
 
-        // Lleva directamente a una tarea del módulo (por ejemplo, la pestaña de lotes vencidos).
-        // Lo usan las notificaciones y las tarjetas de Inicio; cada módulo atiende las tareas que conoce.
         public virtual void IrATarea(string tarea)
         {
         }

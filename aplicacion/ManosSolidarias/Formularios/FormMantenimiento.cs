@@ -5,9 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Módulo nuevo: todas las tablas del sistema en un solo lugar, cada una con Nuevo, Modificar y Eliminar.
-    // Las tablas "hijas" (integrantes, productos de una donación o de una entrega, lotes de una transferencia)
-    // se abren con el botón correspondiente de su tabla principal.
     public class FormMantenimiento : FormBase
     {
         private readonly ComboBox cboTabla;
@@ -108,7 +105,6 @@ namespace ManosSolidarias
             }
 
             tablaActual = new ControlTabla(entidad, null);
-            // Se acomoda dentro de la tarjeta, que ya tiene el tamaño según la escala de la pantalla.
             int margen = 14 * DeviceDpi / 96;
             int arriba = 94 * DeviceDpi / 96;
             tablaActual.SetBounds(margen, arriba, tarjeta.Width - 2 * margen, tarjeta.Height - arriba - margen);

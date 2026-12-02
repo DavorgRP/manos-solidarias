@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -31,6 +32,8 @@ namespace ManosSolidarias
         private DataTable notificaciones;
         private Timer temporizador;
 
+        private Timer temporizadorInactividad;
+
         public FormPrincipal()
         {
             SuspendLayout();
@@ -54,16 +57,21 @@ namespace ManosSolidarias
             CrearEncabezado();
             CrearMenu();
 
-            // Las notificaciones se vuelven a contar solas cada 2 minutos.
             temporizador = new Timer();
             temporizador.Interval = 120000;
             temporizador.Tick += delegate { CargarNotificaciones(true); };
+
+            temporizadorInactividad = new Timer();
+            temporizadorInactividad.Interval = 15000;
+            temporizadorInactividad.Tick += RevisarInactividad;
 
             Load += delegate
             {
                 AbrirModulo("Inicio");
                 CargarNotificaciones(false);
                 temporizador.Start();
+                Inactividad.Instalar();
+                temporizadorInactividad.Start();
                 if (notificaciones != null && notificaciones.Rows.Count > 0)
                 {
                     MostrarNotificaciones(null, null);
@@ -82,6 +90,12 @@ namespace ManosSolidarias
             {
                 temporizador.Stop();
                 temporizador.Dispose();
+                temporizadorInactividad.Stop();
+                temporizadorInactividad.Dispose();
+                if (!CerroSesion && Sesion.IdUsuario > 0)
+                {
+                    RegistrarSalida("Cerró el programa");
+                }
             };
 
             ResumeLayout(false);
@@ -96,7 +110,6 @@ namespace ManosSolidarias
             panelEncabezado.BackColor = Color.White;
             Controls.Add(panelEncabezado);
 
-            // Botón de alertas: rojo y con parpadeo cuando hay algo urgente (ver Estilos/BotonAlerta.cs).
             btnNotificaciones = new BotonAlerta();
             btnNotificaciones.Location = new Point(20, 12);
             btnNotificaciones.Click += MostrarNotificaciones;
@@ -130,7 +143,6 @@ namespace ManosSolidarias
             lblSucursal.Location = new Point(panelEncabezado.Width - 554, 34);
             panelEncabezado.Controls.Add(lblSucursal);
 
-            // Círculo con las iniciales del usuario.
             string iniciales = Iniciales(Sesion.NombreCompleto);
             Panel avatar = new Panel();
             avatar.Size = new Size(40, 40);
@@ -177,7 +189,6 @@ namespace ManosSolidarias
             panelMenu.Dock = DockStyle.Left;
             panelMenu.Width = 230;
             panelMenu.BackColor = Tema.Menu;
-            // Fondo rojo con degradado de arriba hacia abajo. Las opciones del menú continúan el mismo degradado.
             panelMenu.Paint += delegate (object sender, PaintEventArgs e)
             {
                 PintarFondoMenu(e.Graphics, 0, panelMenu.Width, panelMenu.Height);
@@ -185,7 +196,6 @@ namespace ManosSolidarias
             panelMenu.Resize += delegate { panelMenu.Invalidate(true); };
             Controls.Add(panelMenu);
 
-            // Logotipo: cuadro blanco con la cruz roja y el nombre del sistema, dibujados.
             Panel logo = new Panel();
             logo.Location = new Point(0, 0);
             logo.Size = new Size(230, 92);
@@ -240,6 +250,20 @@ namespace ManosSolidarias
             separador.Height = 1;
             panelMenu.Controls.Add(separador);
 
+            OpcionMenu btnMiContrasena = new OpcionMenu();
+            btnMiContrasena.Text = "Mi contraseña";
+            btnMiContrasena.Icono = "\uE8D7";
+            btnMiContrasena.Dock = DockStyle.Bottom;
+            btnMiContrasena.Height = 44;
+            btnMiContrasena.Click += delegate
+            {
+                using (FormCambiarContrasena cambio = new FormCambiarContrasena(false, null))
+                {
+                    cambio.ShowDialog(this);
+                }
+            };
+            panelMenu.Controls.Add(btnMiContrasena);
+
             OpcionMenu btnSalir = new OpcionMenu();
             btnSalir.Text = "Cerrar sesión";
             btnSalir.Icono = "\uE7E8";
@@ -249,7 +273,6 @@ namespace ManosSolidarias
             panelMenu.Controls.Add(btnSalir);
         }
 
-        // Pinta el tramo del degradado del menú que corresponde a un control ubicado a la altura "arriba".
         private void PintarFondoMenu(Graphics g, int arriba, int ancho, int alto)
         {
             if (panelMenu.Height <= 0 || ancho <= 0 || alto <= 0)
@@ -285,13 +308,11 @@ namespace ManosSolidarias
             return Mensaje.Confirmar("Tiene una lista armada que todavía no registró. Si sale de este módulo se perderá.\n\n¿Desea salir de todos modos?");
         }
 
-        // Abre un módulo por su nombre (el mismo texto del menú y de la columna Módulo de las notificaciones).
         private void AbrirModulo(string modulo)
         {
             AbrirModulo(modulo, null);
         }
 
-        // tarea: si se indica, el módulo se abre directamente en esa tarea (pestaña, filtro o fila).
         private void AbrirModulo(string modulo, string tarea)
         {
             OpcionMenu boton = BotonDeModulo(modulo);
@@ -388,8 +409,6 @@ namespace ManosSolidarias
             botonActivo = boton;
         }
 
-        // Los módulos están diseñados a 1020 x 680. En pantallas anchas se centran en el espacio libre
-        // (antes quedaban pegados a la izquierda); en ventanas pequeñas aparece la barra de desplazamiento.
         private void CentrarFormulario()
         {
             if (formularioActual == null || formularioActual.IsDisposed)
@@ -402,7 +421,6 @@ namespace ManosSolidarias
             formularioActual.SetBounds(x + panelContenido.AutoScrollPosition.X, panelContenido.AutoScrollPosition.Y, ancho, alto);
         }
 
-        // silencioso = true: si falla (por ejemplo, se cortó la red) no interrumpe al usuario con un mensaje.
         private void CargarNotificaciones(bool silencioso)
         {
             try
@@ -451,7 +469,6 @@ namespace ManosSolidarias
             }
             if (moduloElegido != null)
             {
-                // Abre el módulo y lo deja directamente en la tarea de la notificación.
                 AbrirModulo(moduloElegido, tareaElegida);
             }
         }
@@ -471,9 +488,57 @@ namespace ManosSolidarias
 
             if (confirmado)
             {
+                RegistrarSalida("Cerró sesión");
                 CerroSesion = true;
                 Sesion.Cerrar();
                 Close();
+            }
+        }
+
+        private void RevisarInactividad(object sender, EventArgs e)
+        {
+            if (CerroSesion || Inactividad.MinutosSinActividad < Sesion.MinutosInactividad)
+            {
+                return;
+            }
+            temporizadorInactividad.Stop();
+            temporizador.Stop();
+
+            RegistrarSalida("Sesión cerrada por " + Sesion.MinutosInactividad + " minutos de inactividad");
+            Sesion.MotivoCierre = "Su sesión se cerró porque pasaron " + Sesion.MinutosInactividad +
+                                  " minutos sin actividad. Vuelva a ingresar.";
+            CerroSesion = true;
+            Sesion.Cerrar();
+
+            List<Form> abiertas = new List<Form>();
+            foreach (Form ventana in Application.OpenForms)
+            {
+                abiertas.Add(ventana);
+            }
+            foreach (Form ventana in abiertas)
+            {
+                if (ventana != this && ventana.TopLevel && !ventana.IsDisposed)
+                {
+                    ventana.Close();
+                }
+            }
+            BeginInvoke(new MethodInvoker(Close));
+        }
+
+        private static void RegistrarSalida(string motivo)
+        {
+            if (Sesion.IdUsuario <= 0)
+            {
+                return;
+            }
+            try
+            {
+                BaseDatos.Ejecutar("sp_CerrarSesion",
+                    BaseDatos.Entero("@IdUsuario", Sesion.IdUsuario),
+                    BaseDatos.Texto("@Motivo", 100, motivo));
+            }
+            catch (Exception)
+            {
             }
         }
     }

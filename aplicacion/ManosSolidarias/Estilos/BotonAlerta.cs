@@ -5,10 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Botón de notificaciones del encabezado, pensado para que las alertas no pasen desapercibidas:
-    //  - Con alertas de importancia Alta: rojo, con campana, un círculo con la cantidad y un parpadeo suave.
-    //  - Con avisos menos urgentes: ámbar, sin parpadeo.
-    //  - Sin nada pendiente: blanco, con un visto verde.
     public class BotonAlerta : Button
     {
         private readonly Timer pulso = new Timer();
@@ -36,7 +32,6 @@ namespace ManosSolidarias
             };
         }
 
-        // cantidad = avisos pendientes; urgente = alguno es de importancia Alta.
         public void Mostrar(int cantidad, bool urgente)
         {
             this.cantidad = cantidad;
@@ -131,7 +126,6 @@ namespace ManosSolidarias
                 g.DrawPath(lapiz, ruta);
             }
 
-            // Con alertas urgentes, un aro blanco aparece y desaparece para llamar la atención.
             if (cantidad > 0 && urgente && fase)
             {
                 using (GraphicsPath aro = Tema.RutaRedondeada(new Rectangle(3, 3, Width - 7, Height - 7), 8))

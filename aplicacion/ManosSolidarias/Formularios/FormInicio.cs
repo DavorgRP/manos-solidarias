@@ -35,7 +35,6 @@ namespace ManosSolidarias
             lblTitulo.Visible = false;
             acentoTitulo.Visible = false;
 
-            // Banner de bienvenida con degradado.
             Panel banner = new Panel();
             banner.Tag = "tarjeta";
             banner.Location = new Point(20, 18);
@@ -61,7 +60,6 @@ namespace ManosSolidarias
                 "Si a su sucursal le falta un producto, pídalo a otra sucursal en Transferencias.",
                 "Los productos vencidos no se entregan: deben darse de baja en Inventario."
             };
-            // Cada consejo lleva un punto de un color distinto.
             Color[] colores = { Tema.Rojo, Tema.Ambar, Tema.Azul, Tema.Turquesa };
             int numero = 0;
             int y = 54;
@@ -93,7 +91,6 @@ namespace ManosSolidarias
             btnActualizar.Click += delegate { CargarIndicadores(); };
             Controls.Add(btnActualizar);
 
-            // Cada tarjeta lleva directamente a su tarea (no solo al módulo).
             indFamilias = AgregarTarjeta("Familias por atender en " + Sesion.Departamento, Tema.Rojo, "Familias", "PorAtender", "\uE716");
             indVencidos = AgregarTarjeta("Lotes vencidos por dar de baja", Tema.Rojo, "Inventario", "Vencidos", "\uE74D");
             indEmergencias = AgregarTarjeta("Emergencias activas en " + Sesion.Departamento, Tema.Rojo,
@@ -166,7 +163,6 @@ namespace ManosSolidarias
             }
         }
 
-        // En cero la tarjeta se pinta de verde (todo en orden); con pendientes, del color de alerta.
         private static void Mostrar(Indicador indicador, int valor)
         {
             Color color = valor == 0 ? Tema.Verde : indicador.ColorAlerta;
@@ -205,7 +201,6 @@ namespace ManosSolidarias
             lblNumero.Location = new Point(20, 12);
             tarjeta.Controls.Add(lblNumero);
 
-            // Círculo teñido con el icono del indicador.
             Panel circulo = new Panel();
             circulo.BackColor = Color.White;
             circulo.Location = new Point(236, 18);

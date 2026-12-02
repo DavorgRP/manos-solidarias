@@ -8,7 +8,6 @@ namespace ManosSolidarias
     public class FormNotificaciones : Form
     {
         public string ModuloElegido;
-        // Tarea exacta a la que lleva la notificación elegida (por ejemplo "Vencidos"); puede ser null.
         public string TareaElegida;
 
         private static readonly Font FuenteUrgente = new Font("Segoe UI Semibold", 9.5F);
@@ -41,7 +40,6 @@ namespace ManosSolidarias
             subtitulo.Location = new Point(20, 46);
             Controls.Add(subtitulo);
 
-            // Franja de alerta: roja si hay avisos de importancia Alta, verde si no hay ninguno urgente.
             int urgentes = 0;
             foreach (DataRow fila in notificaciones.Rows)
             {
@@ -107,7 +105,6 @@ namespace ManosSolidarias
                 }
             }
 
-            // Primero lo más importante: Alta, después Media y al final Información.
             DataTable ordenada = lista.Clone();
             string[] orden = { "Alta", "Media", "Información" };
             foreach (string nivel in orden)
@@ -130,7 +127,6 @@ namespace ManosSolidarias
             return ordenada;
         }
 
-        // Traduce una notificación a la tarea exacta del módulo (pestaña, filtro o fila que hay que atender).
         public static string TareaDe(string modulo, string notificacion)
         {
             string texto = notificacion.ToLower();
@@ -216,7 +212,6 @@ namespace ManosSolidarias
             return franja;
         }
 
-        // Las filas de importancia Alta van con fondo rosado y letra en negrita.
         private void ResaltarUrgentes(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || !dgvNotificaciones.Columns.Contains("Importancia"))

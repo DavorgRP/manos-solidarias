@@ -9,16 +9,12 @@ namespace ManosSolidarias
 {
     public static class Tema
     {
-        // Paleta: el rojo de Cáritas se reserva para lo importante (acción principal, alertas, módulo activo);
-        // el resto usa neutros cálidos para que las pantallas se lean con calma.
-        // ---- Paleta: blanco y rojo como base; azul, turquesa, morado, verde y ámbar como acentos ----
         public static readonly Color Rojo = Color.FromArgb(206, 17, 48);
         public static readonly Color RojoOscuro = Color.FromArgb(168, 12, 38);
         public static readonly Color RojoPresionado = Color.FromArgb(138, 10, 32);
         public static readonly Color RojoVivo = Color.FromArgb(232, 44, 74);
         public static readonly Color RojoClaro = Color.FromArgb(253, 232, 236);
         public static readonly Color RojoMuyClaro = Color.FromArgb(255, 245, 246);
-        // "Crema" es el fondo general de las pantallas: ahora es un blanco apenas grisáceo, para que las tarjetas blancas resalten.
         public static readonly Color Crema = Color.FromArgb(246, 247, 250);
         public static readonly Color Texto = Color.FromArgb(30, 34, 42);
         public static readonly Color TextoSuave = Color.FromArgb(104, 112, 124);
@@ -27,11 +23,10 @@ namespace ManosSolidarias
         public static readonly Color GrisEncima = Color.FromArgb(241, 243, 247);
         public static readonly Color FilaAlterna = Color.FromArgb(250, 251, 253);
         public static readonly Color EncabezadoGrilla = Color.FromArgb(253, 240, 242);
-        public static readonly Color Verde = Color.FromArgb(22, 139, 84);
+        public static readonly Color Verde = Color.FromArgb(15, 118, 70);
         public static readonly Color VerdeClaro = Color.FromArgb(226, 246, 236);
         public static readonly Color Ambar = Color.FromArgb(217, 130, 0);
         public static readonly Color AmbarClaro = Color.FromArgb(255, 243, 205);
-        // Menú lateral rojo con degradado de arriba hacia abajo.
         public static readonly Color Menu = Color.FromArgb(176, 14, 40);
         public static readonly Color MenuArriba = Color.FromArgb(212, 22, 54);
         public static readonly Color MenuAbajo = Color.FromArgb(122, 8, 30);
@@ -51,7 +46,6 @@ namespace ManosSolidarias
         public static readonly Font FuenteTitulo = new Font("Segoe UI Semibold", 18F);
         public static readonly Font FuenteSubtitulo = new Font("Segoe UI Semibold", 11.5F);
         public static readonly Font FuentePequena = new Font("Segoe UI", 9F);
-        // Iconos de Windows 10 y 11. Si la fuente no existe, Windows usa otra y el sistema sigue funcionando.
         public static readonly Font FuenteIconos = new Font("Segoe MDL2 Assets", 12F);
         public static readonly Font FuenteIconosGrande = new Font("Segoe MDL2 Assets", 15F);
 
@@ -74,7 +68,6 @@ namespace ManosSolidarias
             return boton;
         }
 
-        // Color sobre el que está apoyado un control (para pintar las esquinas redondeadas).
         public static Color FondoDe(Control control)
         {
             Color fondo = control.Parent == null ? Crema : control.Parent.BackColor;
@@ -93,7 +86,6 @@ namespace ManosSolidarias
             return ruta;
         }
 
-        // Da a un panel esquinas redondeadas (recortando su forma) y un borde fino.
         public static void Redondear(Control panel, int radio)
         {
             EventHandler recortar = delegate
@@ -122,7 +114,6 @@ namespace ManosSolidarias
             };
         }
 
-        // Dibuja una sombra suave debajo de cada tarjeta (control con Tag "tarjeta") del contenedor.
         public static void Sombras(Control contenedor)
         {
             contenedor.Paint += delegate (object sender, PaintEventArgs e)
@@ -147,7 +138,6 @@ namespace ManosSolidarias
             };
         }
 
-        // Caja de texto dentro de un marco redondeado que se pinta de rojo al escribir en ella.
         public static Panel CajaRedondeada(TextBox caja, int ancho)
         {
             Panel marco = new Panel();
@@ -175,7 +165,6 @@ namespace ManosSolidarias
             return marco;
         }
 
-        // Colores de las etiquetas (pastillas) con que las grillas muestran estados, prioridades y alertas.
         private static bool ColoresDeEtiqueta(string columna, string valor, out Color fondo, out Color texto)
         {
             fondo = GrisEtiqueta;
@@ -349,7 +338,6 @@ namespace ManosSolidarias
             tarjeta.Tag = "tarjeta";
             Redondear(tarjeta, 12);
 
-            // Marca roja corta junto al título: identifica la tarjeta sin teñir todo de rojo.
             Panel marca = new Panel();
             marca.BackColor = Rojo;
             marca.Location = new Point(14, 13);
@@ -416,7 +404,6 @@ namespace ManosSolidarias
             grilla.GridColor = Borde;
             grilla.RowTemplate.Height = 32;
 
-            // Evita el parpadeo al desplazarse por listas largas.
             PropertyInfo dobleBufer = typeof(DataGridView).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic);
             if (dobleBufer != null)
             {
@@ -468,7 +455,6 @@ namespace ManosSolidarias
             return combo.SelectedValue;
         }
 
-        // Solo deja escribir números (teléfonos).
         public static void SoloDigitos(TextBox caja)
         {
             caja.KeyPress += delegate (object sender, KeyPressEventArgs e)
@@ -480,7 +466,6 @@ namespace ManosSolidarias
             };
         }
 
-        // Un teléfono es válido si está vacío o si tiene exactamente 8 dígitos.
         public static bool TelefonoValido(string texto)
         {
             string telefono = texto == null ? "" : texto.Trim();
@@ -514,7 +499,6 @@ namespace ManosSolidarias
             return arroba > 0 && correo.IndexOf(' ') < 0 && punto > arroba + 1 && punto < correo.Length - 1;
         }
 
-        // Oculta una columna de uso interno (por ejemplo un Id) cada vez que la grilla recibe datos.
         public static void OcultarColumna(DataGridView grilla, string columna)
         {
             grilla.DataBindingComplete += delegate
@@ -530,7 +514,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Enter en una caja de texto ejecuta la acción (sin el sonido de aviso de Windows).
         public static void AlPresionarEnter(TextBox caja, EventHandler accion)
         {
             caja.KeyDown += delegate (object sender, KeyEventArgs e)

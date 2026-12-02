@@ -5,9 +5,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Botón de esquinas redondeadas que se dibuja a sí mismo.
-    // Principal: relleno rojo (la acción más importante de la pantalla).
-    // Secundario: fondo claro con borde gris (acciones de apoyo); respeta BackColor.
     public class BotonRedondo : Button
     {
         public bool EsPrincipal;
@@ -91,7 +88,6 @@ namespace ManosSolidarias
             }
             else
             {
-                // Secundario: blanco con borde gris; al pasar el ratón se tiñe de rojo claro, con borde y texto rojos.
                 bool resaltado = Enabled && (encima || presionado);
                 if (!Enabled)
                 {
@@ -116,7 +112,6 @@ namespace ManosSolidarias
             {
                 if (EsPrincipal && Enabled && !presionado)
                 {
-                    // El botón principal tiene un degradado suave: más vivo arriba, más profundo abajo.
                     using (LinearGradientBrush degradado = new LinearGradientBrush(new Rectangle(0, 0, Width, Height),
                         encima ? Tema.Rojo : Tema.RojoVivo, encima ? Tema.RojoOscuro : Tema.Rojo, 90F))
                     {
@@ -133,7 +128,6 @@ namespace ManosSolidarias
                 g.DrawPath(lapiz, ruta);
             }
 
-            // Marca visible para quien usa el teclado (Tab).
             if (Focused && ShowFocusCues)
             {
                 Rectangle interior = new Rectangle(3, 3, Width - 7, Height - 7);

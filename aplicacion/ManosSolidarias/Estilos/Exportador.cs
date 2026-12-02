@@ -7,7 +7,6 @@ using System.Windows.Forms;
 
 namespace ManosSolidarias
 {
-    // Guarda lo que se ve en una grilla como archivo CSV que Excel abre directamente.
     public static class Exportador
     {
         public static void GrillaAExcel(DataGridView grilla, string nombreBase)
@@ -100,7 +99,6 @@ namespace ManosSolidarias
             }
 
             string texto = (string)valor;
-            // Un texto que empieza con estos signos Excel lo tomaría como fórmula.
             if (texto.Length > 0 && (texto[0] == '=' || texto[0] == '+' || texto[0] == '@'))
             {
                 texto = "'" + texto;

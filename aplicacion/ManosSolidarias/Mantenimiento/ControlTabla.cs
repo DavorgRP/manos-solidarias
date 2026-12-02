@@ -8,8 +8,6 @@ using Microsoft.Data.SqlClient;
 
 namespace ManosSolidarias
 {
-    // Lista de una tabla con sus botones Nuevo, Modificar y Eliminar, un buscador y los botones propios de la tabla.
-    // Sirve para cualquier Entidad del Catálogo. Los botones aparecen según el rol del usuario.
     public class ControlTabla : Panel
     {
         private readonly Entidad entidad;
@@ -94,7 +92,6 @@ namespace ManosSolidarias
 
             grilla = Tema.Grilla();
             grilla.Dock = DockStyle.Fill;
-            // Estas listas tienen muchas columnas: cada una toma el ancho de su contenido y, si no caben, aparece la barra horizontal.
             grilla.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
             grilla.CellDoubleClick += delegate (object sender, DataGridViewCellEventArgs e)
             {
@@ -104,7 +101,6 @@ namespace ManosSolidarias
                 }
             };
 
-            // El control que ocupa el resto (Fill) se agrega primero.
             Controls.Add(grilla);
             Controls.Add(lblEstado);
             Controls.Add(barra);
@@ -118,8 +114,6 @@ namespace ManosSolidarias
             boton.Margin = new Padding(0, 0, 8, 6);
             return boton;
         }
-
-        // ---------- Lista ----------
 
         public void Recargar()
         {
@@ -191,8 +185,6 @@ namespace ManosSolidarias
             }
             return vista.Row;
         }
-
-        // ---------- Nuevo, Modificar, Eliminar ----------
 
         private void Nuevo()
         {

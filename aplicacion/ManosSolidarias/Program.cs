@@ -45,7 +45,6 @@ namespace ManosSolidarias
             }
         }
 
-        // Fechas (día/mes/año) y números iguales en todas las computadoras, sin depender de cómo esté configurado Windows.
         private static void UsarFormatoDeBolivia()
         {
             try

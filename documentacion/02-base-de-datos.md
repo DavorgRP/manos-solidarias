@@ -1,6 +1,6 @@
-# 02 · Base de datos ManosSolidariasDB_V10
+# 02 · Base de datos ManosSolidariasDB_V13
 
-Base de datos relacional en SQL Server con 23 tablas, 16 funciones y 142 procedimientos almacenados. Todas las restricciones tienen nombre explícito (PK_, FK_, UQ_, CK_, DF_). Las columnas marcadas con **(V10)** son las nuevas de la dirección detallada.
+Base de datos relacional en SQL Server con 24 tablas, 17 funciones, 145 procedimientos almacenados y 1 trigger. Todas las restricciones tienen nombre explícito (PK_, FK_, UQ_, CK_, DF_). Las columnas marcadas con **(V10)** son las de la dirección detallada y las marcadas con **(V12)**, las de la seguridad de las contraseñas (ver [08 · Seguridad](08-seguridad.md)).
 
 ## 1. Modelo entidad-relación general
 
@@ -16,29 +16,7 @@ El diseño sigue el modelo entidad-relación de Chen (1976) y está normalizado 
 
 #### Departamentos
 
-=====================================================================
-   MANOS SOLIDARIAS - BASE DE DATOS V10
-   1_Creacion: tablas, funciones y procedimientos.
-   Cambios respecto a la V6:
-     - Dirección detallada en Familias, Sucursales e Instituciones:
-       Zona, Calle, NumeroPuerta, TipoInmueble, NombreEdificio, Piso, NumeroDepartamento
-       y ReferenciaDireccion.
-     - Familias: TipoInmueble tiene solo dos opciones y cada una pide datos distintos:
-         Casa         -> zona, calle y número de casa.
-         Departamento -> zona, calle, número de puerta, nombre del edificio, piso
-                         y número de departamento.
-       (Sucursales e Instituciones aceptan Casa, Edificio, Condominio, Local o Lote.)
-     - CRUD completo para todas las tablas, con eliminación protegida
-       (permiso + contraseña + motivo + revisión de datos relacionados).
-     - El Historial registra también 'Modificación' y 'Eliminación'.
-     - Cada tabla lleva un comentario que explica para qué sirve.
-   ===================================================================== */
-CREATE DATABASE ManosSolidariasDB_V10;
-GO
-USE ManosSolidariasDB_V10;
-GO
-
-/* Los 9 departamentos de Bolivia. Es el nivel más alto del territorio.
+Los 9 departamentos de Bolivia. Es el nivel más alto del territorio.
 
 | Columna | Tipo | Nulo | Clave | Valor por defecto |
 |---|---|---|---|---|
@@ -104,7 +82,12 @@ Reglas (CHECK): `CK_Roles_NivelJerarquico`.
 
 #### Usuarios
 
-Personas que usan el sistema. La contraseña se guarda cifrada (SHA2_256). Activo = 0 significa usuario dado de baja.
+Personas que usan el sistema (V12).
+   La contraseña NO se guarda: se guarda ContrasenaHash = SHA2_256(PBKDF2(contraseña, sal, Iteraciones)).
+   ContrasenaSal: 16 bytes aleatorios propios de cada usuario, para que dos contraseñas iguales den hashes distintos.
+   IntentosFallidos y BloqueadoHasta: bloqueo temporal después de varios intentos fallidos.
+   DebeCambiarContrasena = 1: al ingresar, el programa le obliga a escribir una contraseña nueva.
+   Activo = 0 significa usuario dado de baja.
 
 | Columna | Tipo | Nulo | Clave | Valor por defecto |
 |---|---|---|---|---|
@@ -115,10 +98,34 @@ Personas que usan el sistema. La contraseña se guarda cifrada (SHA2_256). Activ
 | Nombres | VARCHAR(60) | NOT NULL |  |  |
 | Apellidos | VARCHAR(80) | NOT NULL |  |  |
 | ContrasenaHash | VARBINARY(32) | NOT NULL |  |  |
+| ContrasenaSal **(V12)** | VARBINARY(16) | NOT NULL |  |  |
+| Iteraciones **(V12)** | INT | NOT NULL |  | 600000 |
+| IntentosFallidos **(V12)** | INT | NOT NULL |  | 0 |
+| BloqueadoHasta **(V12)** | DATETIME | NULL |  |  |
+| DebeCambiarContrasena **(V12)** | BIT | NOT NULL |  | 1 |
+| FechaCambioContrasena **(V12)** | DATETIME | NOT NULL |  | SYSDATETIME() |
+| UltimoIngreso **(V12)** | DATETIME | NULL |  |  |
 | Activo | BIT | NOT NULL |  | 1 |
 | FechaCreacion | DATETIME | NOT NULL |  | SYSDATETIME() |
 
-Reglas (CHECK): `CK_Usuarios_NombreUsuario`.
+Reglas (CHECK): `CK_Usuarios_NombreUsuario`, `CK_Usuarios_ContrasenaHash`, `CK_Usuarios_ContrasenaSal`, `CK_Usuarios_Iteraciones`, `CK_Usuarios_IntentosFallidos`, `CK_Usuarios_NombreUsuarioPermitido` (V12, usa `fn_NombreUsuarioProhibido`).
+
+#### ConfiguracionSeguridad
+
+Parámetros de seguridad del sistema (V12). Tiene una sola fila (IdConfiguracion = 1).
+   ClaveSalFalsa: secreto aleatorio que sirve para inventar una "sal" creíble cuando alguien
+   escribe un usuario que no existe; así no se puede averiguar qué usuarios existen.
+
+| Columna | Tipo | Nulo | Clave | Valor por defecto |
+|---|---|---|---|---|
+| IdConfiguracion **(V12)** | INT | NOT NULL | PK | 1 |
+| MaximoIntentos **(V12)** | INT | NOT NULL |  | 5 |
+| MinutosBloqueo **(V12)** | INT | NOT NULL |  | 15 |
+| MinutosInactividad **(V12)** | INT | NOT NULL |  | 10 |
+| IteracionesPorDefecto **(V12)** | INT | NOT NULL |  | 600000 |
+| ClaveSalFalsa **(V12)** | VARBINARY(32) | NOT NULL |  | CRYPT_GEN_RANDOM(32) |
+
+Reglas (CHECK): `CK_ConfiguracionSeguridad_IdConfiguracion`, `CK_ConfiguracionSeguridad_MaximoIntentos`, `CK_ConfiguracionSeguridad_MinutosBloqueo`, `CK_ConfiguracionSeguridad_MinutosInactividad`, `CK_ConfiguracionSeguridad_IteracionesPorDefecto`.
 
 #### Historial
 
@@ -136,6 +143,8 @@ Bitácora de auditoría: quién hizo qué y cuándo. Incluye modificaciones y el
 | Descripcion | VARCHAR(400) | NOT NULL |  |  |
 
 Reglas (CHECK): `CK_Historial_Modulo`, `CK_Historial_Accion`.
+
+Trigger (V12): `TR_Historial_SoloAgregar` rechaza cualquier `UPDATE` o `DELETE` (error 50060).
 
 ### Módulo 2 · Beneficiarios y emergencias
 
@@ -428,16 +437,19 @@ Reglas (CHECK): `CK_DetalleTransferencia_Cantidad`.
 | `fn_DireccionFamilia` | Dirección completa de una familia (V10) |
 | `fn_DireccionSucursal` | Dirección completa de una sucursal (V10) |
 | `fn_DireccionInstitucion` | Dirección completa de una institución (V10) |
+| `fn_NombreUsuarioProhibido` | Devuelve 1 si el nombre de usuario es fácil de adivinar (admin, root, sa…) (V12) |
 
-## 4. Procedimientos almacenados (142)
+## 4. Procedimientos almacenados (145)
+
+**Seguridad del ingreso (V12) (5):** `sp_ObtenerSal`, `sp_IniciarSesion`, `sp_CerrarSesion`, `sp_CambiarContrasena`, `sp_DesbloquearUsuario`.
 
 **Validación y auditoría (V10) (4):** `sp_ValidarDireccion`, `sp_ValidarDireccionFamilia`, `sp_AnotarHistorial`, `sp_ValidarEliminacion`.
 
 **Registrar (21):** `sp_RegistrarUsuario`, `sp_RegistrarMunicipio`, `sp_RegistrarComunidad`, `sp_RegistrarSucursal`, `sp_RegistrarFamilia`, `sp_RegistrarIntegrante`, `sp_RegistrarInstitucion`, `sp_RegistrarEmergencia`, `sp_RegistrarCampana`, `sp_RegistrarDonante`, `sp_RegistrarDonacion`, `sp_AgregarLote`, `sp_RegistrarEntregaFamilia`, `sp_RegistrarEntregaInstitucion`, `sp_AgregarArticuloEntrega`, `sp_AgregarLoteTransferencia`, `sp_RegistrarDepartamento`, `sp_RegistrarRol`, `sp_RegistrarNivelPrioridad`, `sp_RegistrarCategoria`, `sp_RegistrarArticulo`.
 
-**Listar y consultar (65):** `sp_IniciarSesion`, `sp_ListarDepartamentos`, `sp_ListarSucursales`, `sp_ListarComunidades`, `sp_ListarInstituciones`, `sp_ListarDonantes`, `sp_EmergenciasActivas`, `sp_StockSucursal`, `sp_LotesDisponibles`, `sp_ProductosPorVencer`, `sp_ProductosVencidos`, `sp_HistorialBajas`, `sp_ArticulosStockBajo`, `sp_ExcedentesDisponibles`, `sp_TransferenciasSucursal`, `sp_DetalleTransferencia`, `sp_BuscarFamilias`, `sp_FamiliasPorAtender`, `sp_HistorialFamilia`, `sp_EntregasPorEmergencia`, `sp_ReporteDonantes`, `sp_ResumenNacional`, `sp_ListarCampanas`, `sp_ListarArticulos`, `sp_ListarIntegrantes`, `sp_ListarNivelesPrioridad`, `sp_ListarRoles`, `sp_ListarHistorial`, `sp_NotificacionesUsuario`, `sp_ObtenerDepartamento`, `sp_ListarMunicipios`, `sp_ObtenerMunicipio`, `sp_ObtenerComunidad`, `sp_ListarTodasSucursales`, `sp_ObtenerSucursal`, `sp_ObtenerRol`, `sp_ListarUsuarios`, `sp_ObtenerUsuario`, `sp_ObtenerNivelPrioridad`, `sp_ListarFamilias`, `sp_ObtenerFamilia`, `sp_ObtenerIntegrante`, `sp_ObtenerInstitucion`, `sp_ListarEmergencias`, `sp_ObtenerEmergencia`, `sp_ListarTodasCampanas`, `sp_ObtenerCampana`, `sp_ListarCategorias`, `sp_ObtenerCategoria`, `sp_ObtenerArticulo`, `sp_ListarDonantesCompleto`, `sp_ObtenerDonante`, `sp_ListarDonaciones`, `sp_ObtenerDonacion`, `sp_ListarLotesDonacion`, `sp_ObtenerLote`, `sp_ListarBajas`, `sp_ObtenerBaja`, `sp_ListarEntregas`, `sp_ObtenerEntrega`, `sp_ListarDetalleEntrega`, `sp_ObtenerTransferencia`, `sp_ListarDetalleTransferencia`, `sp_LotesSucursal`, `sp_ListarInstitucionesCompleto`.
+**Listar y consultar (64):** `sp_ListarDepartamentos`, `sp_ListarSucursales`, `sp_ListarComunidades`, `sp_ListarInstituciones`, `sp_ListarDonantes`, `sp_EmergenciasActivas`, `sp_StockSucursal`, `sp_LotesDisponibles`, `sp_ProductosPorVencer`, `sp_ProductosVencidos`, `sp_HistorialBajas`, `sp_ArticulosStockBajo`, `sp_ExcedentesDisponibles`, `sp_TransferenciasSucursal`, `sp_DetalleTransferencia`, `sp_BuscarFamilias`, `sp_FamiliasPorAtender`, `sp_HistorialFamilia`, `sp_EntregasPorEmergencia`, `sp_ReporteDonantes`, `sp_ResumenNacional`, `sp_ListarCampanas`, `sp_ListarArticulos`, `sp_ListarIntegrantes`, `sp_ListarNivelesPrioridad`, `sp_ListarRoles`, `sp_ListarHistorial`, `sp_NotificacionesUsuario`, `sp_ObtenerDepartamento`, `sp_ListarMunicipios`, `sp_ObtenerMunicipio`, `sp_ObtenerComunidad`, `sp_ListarTodasSucursales`, `sp_ObtenerSucursal`, `sp_ObtenerRol`, `sp_ListarUsuarios`, `sp_ObtenerUsuario`, `sp_ObtenerNivelPrioridad`, `sp_ListarFamilias`, `sp_ObtenerFamilia`, `sp_ObtenerIntegrante`, `sp_ObtenerInstitucion`, `sp_ListarEmergencias`, `sp_ObtenerEmergencia`, `sp_ListarTodasCampanas`, `sp_ObtenerCampana`, `sp_ListarCategorias`, `sp_ObtenerCategoria`, `sp_ObtenerArticulo`, `sp_ListarDonantesCompleto`, `sp_ObtenerDonante`, `sp_ListarDonaciones`, `sp_ObtenerDonacion`, `sp_ListarLotesDonacion`, `sp_ObtenerLote`, `sp_ListarBajas`, `sp_ObtenerBaja`, `sp_ListarEntregas`, `sp_ObtenerEntrega`, `sp_ListarDetalleEntrega`, `sp_ObtenerTransferencia`, `sp_ListarDetalleTransferencia`, `sp_LotesSucursal`, `sp_ListarInstitucionesCompleto`.
 
-**Modificar (25):** `sp_CerrarEmergencia`, `sp_AjustarPrioridad`, `sp_ModificarDepartamento`, `sp_ModificarMunicipio`, `sp_ModificarComunidad`, `sp_ModificarSucursal`, `sp_ModificarRol`, `sp_ModificarUsuario`, `sp_CambiarContrasena`, `sp_ModificarNivelPrioridad`, `sp_ModificarFamilia`, `sp_ModificarIntegrante`, `sp_ModificarInstitucion`, `sp_ModificarEmergencia`, `sp_ModificarCampana`, `sp_ModificarCategoria`, `sp_ModificarArticulo`, `sp_ModificarDonante`, `sp_ModificarDonacion`, `sp_ModificarLote`, `sp_ModificarBaja`, `sp_ModificarEntrega`, `sp_ModificarDetalleEntrega`, `sp_ModificarTransferencia`, `sp_ModificarDetalleTransferencia`.
+**Modificar (24):** `sp_CerrarEmergencia`, `sp_AjustarPrioridad`, `sp_ModificarDepartamento`, `sp_ModificarMunicipio`, `sp_ModificarComunidad`, `sp_ModificarSucursal`, `sp_ModificarRol`, `sp_ModificarUsuario`, `sp_ModificarNivelPrioridad`, `sp_ModificarFamilia`, `sp_ModificarIntegrante`, `sp_ModificarInstitucion`, `sp_ModificarEmergencia`, `sp_ModificarCampana`, `sp_ModificarCategoria`, `sp_ModificarArticulo`, `sp_ModificarDonante`, `sp_ModificarDonacion`, `sp_ModificarLote`, `sp_ModificarBaja`, `sp_ModificarEntrega`, `sp_ModificarDetalleEntrega`, `sp_ModificarTransferencia`, `sp_ModificarDetalleTransferencia`.
 
 **Eliminar (con motivo y contraseña) (22):** `sp_EliminarDepartamento`, `sp_EliminarMunicipio`, `sp_EliminarComunidad`, `sp_EliminarSucursal`, `sp_EliminarRol`, `sp_EliminarUsuario`, `sp_EliminarNivelPrioridad`, `sp_EliminarFamilia`, `sp_EliminarIntegrante`, `sp_EliminarInstitucion`, `sp_EliminarEmergencia`, `sp_EliminarCampana`, `sp_EliminarCategoria`, `sp_EliminarArticulo`, `sp_EliminarDonante`, `sp_EliminarDonacion`, `sp_EliminarLote`, `sp_EliminarBaja`, `sp_EliminarEntrega`, `sp_EliminarDetalleEntrega`, `sp_EliminarTransferencia`, `sp_EliminarDetalleTransferencia`.
 
@@ -445,11 +457,11 @@ Reglas (CHECK): `CK_DetalleTransferencia_Cantidad`.
 
 ## 5. Mensajes de error de las reglas del negocio
 
-Los procedimientos detienen la operación con `THROW` y un código propio; la aplicación muestra el mensaje tal cual. El código 50030 (datos relacionados que impiden eliminar) se usa en 18 procedimientos con un mensaje adaptado a cada tabla, y 50031 y 50033 tienen dos variantes; la tabla muestra un ejemplo de cada uno.
+Los procedimientos detienen la operación con `THROW` y un código propio; la aplicación muestra el mensaje tal cual.
 
 | Código | Mensaje |
 |---|---|
-| 50001 | La contraseña debe tener al menos 8 caracteres. |
+| 50001 | La contraseña no llegó en el formato seguro que exige el sistema. |
 | 50002 | Esta familia ya tiene un jefe de hogar registrado. |
 | 50003 | Este artículo es perecedero: debe registrar su fecha de vencimiento. |
 | 50004 | No se puede registrar un producto que ya está vencido. |
@@ -501,6 +513,9 @@ Los procedimientos detienen la operación con `THROW` y un código propio; la ap
 | 50053 | Si la familia vive en Departamento debe indicar el nombre del edificio. |
 | 50054 | Si la familia vive en Departamento debe indicar el piso. |
 | 50055 | Si la familia vive en Departamento debe indicar el número de departamento. |
+| 50056 | Ese nombre de usuario no está permitido porque es muy fácil de adivinar (por ejemplo admin o root). |
+| 50057 | La contraseña actual no es correcta. |
+| 50060 | El historial no se puede modificar ni borrar. |
 
 ## Referencias
 
@@ -508,6 +523,6 @@ Chen, P. P.-S. (1976). The entity-relationship model: Toward a unified view of d
 
 Elmasri, R., y Navathe, S. B. (2007). *Fundamentos de sistemas de bases de datos* (5.ª ed.). Pearson Educación.
 
-Microsoft. (s. f.). *CREATE PROCEDURE (Transact-SQL)*. Microsoft Learn. https://learn.microsoft.com/es-es/sql/t-sql/statements/create-procedure-transact-sql
+Microsoft. (s. f.-a). *CREATE PROCEDURE (Transact-SQL)*. Microsoft Learn. https://learn.microsoft.com/es-es/sql/t-sql/statements/create-procedure-transact-sql
 
-Microsoft. (s. f.). *THROW (Transact-SQL)*. Microsoft Learn. https://learn.microsoft.com/es-es/sql/t-sql/language-elements/throw-transact-sql
+Microsoft. (s. f.-b). *THROW (Transact-SQL)*. Microsoft Learn. https://learn.microsoft.com/es-es/sql/t-sql/language-elements/throw-transact-sql

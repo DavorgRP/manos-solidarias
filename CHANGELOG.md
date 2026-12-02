@@ -2,7 +2,49 @@
 
 Todas las versiones de la base de datos `ManosSolidariasDB` y de la aplicación Manos Solidarias. El formato sigue la propuesta de *Keep a Changelog* (Lacan, s. f.): la versión más reciente va primero.
 
-## V11 de la aplicación · noviembre de 2026 (versión actual)
+## V13 de la aplicación y de la base de datos · diciembre de 2026 (versión actual)
+
+Versión de orden: usa la base **ManosSolidariasDB_V13**, con la misma estructura y las mismas reglas que la V12.
+
+### Base de datos
+- Los scripts pasan de cinco a **tres**: `1_Creacion` (todo lo que crea estructura, incluida la cuenta `app_manos` que antes estaba en `4_Seguridad_Servidor`), `2_Datos` (todas las inserciones) y `3_Consultas` (todas las consultas y pruebas, incluidas la revisión de permisos y la revisión de una base V10 que antes estaba en `5_Revisar_Base_Anterior`).
+- Cada uno de los 145 procedimientos, las 17 funciones y el trigger lleva un **encabezado** con su nombre, módulo, qué hace, parámetros, qué devuelve, quién puede usarlo, sus códigos de error y si anota en el Historial.
+
+### Aplicación C#
+- Se conecta a `ManosSolidariasDB_V13` y su versión es 13.0.0. El código C# sigue sin comentarios.
+- El verde de la interfaz es más oscuro (15, 118, 70) para cumplir el contraste mínimo de 4,5:1 de las pautas WCAG.
+
+## V12 de la aplicación y de la base de datos · diciembre de 2026
+
+Versión dedicada a la **seguridad del ingreso y de las contraseñas**, a pedido del docente de Programación. Usa la base **ManosSolidariasDB_V12**.
+
+### Base de datos
+- **Contraseñas con sal y PBKDF2**: `Usuarios` tiene `ContrasenaSal` (16 bytes aleatorios por usuario) e `Iteraciones` (600 000). La base guarda `SHA2_256` del hash PBKDF2 que calcula el programa; la contraseña escrita nunca llega a la base.
+- `sp_ObtenerSal` (nuevo): entrega la sal del usuario, o una sal inventada si el usuario no existe, para no revelar qué usuarios existen.
+- **Bloqueo**: `IntentosFallidos` y `BloqueadoHasta`; después de 5 intentos fallidos la cuenta se bloquea 15 minutos. `sp_DesbloquearUsuario` (nuevo) quita el bloqueo.
+- **Contraseña temporal**: `DebeCambiarContrasena` obliga a cambiarla en el primer ingreso. `sp_CambiarContrasena` pide el hash de la contraseña actual cuando el usuario cambia la suya (error 50057).
+- **Nombres prohibidos**: `fn_NombreUsuarioProhibido` y `CK_Usuarios_NombreUsuarioPermitido` (admin, root, sa, etc.; error 50056).
+- Tabla nueva **`ConfiguracionSeguridad`**: intentos, minutos de bloqueo, minutos de inactividad y repeticiones.
+- **Historial inalterable**: trigger `TR_Historial_SoloAgregar` (error 50060). Acciones nuevas: `Intento fallido`, `Bloqueo`, `Desbloqueo` y `Cierre de sesión` (`sp_CerrarSesion`, nuevo).
+- `rol_aplicacion` con **DENY** sobre las tablas: solo ejecuta procedimientos.
+- Los 20 procedimientos `sp_Eliminar…` y `sp_ValidarEliminacion` reciben `@ContrasenaHash` en lugar de la contraseña.
+- `2_Datos` ya no contiene contraseñas escritas: solo sal y hash en hexadecimal.
+- Scripts nuevos: `4_Seguridad_Servidor` (cuenta `app_manos` solo con permiso de ejecutar) y `5_Revisar_Base_Anterior` (busca usuarios como `admin` / `admin12345` en una base V10).
+- Se retiró `4_Actualizar_ManosSolidariasDB_V10.sql`: el script 1 de la V12 ya trae esos procedimientos.
+
+### Código
+- Los scripts SQL y el código C# ya no llevan comentarios; las explicaciones están en `documentacion/` y en los README.
+
+### Aplicación C#
+- `Datos/Seguridad.cs` (nuevo): sal aleatoria, PBKDF2-SHA256 y reglas de contraseña (10 caracteres con mayúscula, minúscula, número y símbolo, o frase de 15 o más; sin el nombre de usuario, sin secuencias y sin palabras débiles).
+- **Inicio de sesión**: envía solo el hash, mensaje único para cualquier error, espera creciente después de cada fallo y aviso de Bloq Mayús.
+- `FormCambiarContrasena` (nuevo): cambio obligatorio de la contraseña temporal y botón **Mi contraseña** en el menú.
+- **Cierre por inactividad** después de 10 minutos (`Datos/Inactividad.cs`).
+- Mantenimiento → Usuarios: botón **Desbloquear**; el Administrador solo asigna contraseñas temporales.
+- Conexión con `Encrypt=True`; si `conexion.txt` tiene `Password=`, se cifra sola con DPAPI de Windows.
+- Los errores técnicos ya no muestran detalles en pantalla: se guardan en `%LOCALAPPDATA%\ManosSolidarias\errores.log` con un código para soporte.
+
+## V11 de la aplicación · noviembre de 2026
 
 Usa la base de datos **ManosSolidariasDB_V10** (la V11 solo cambió el programa).
 
