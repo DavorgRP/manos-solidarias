@@ -28,3 +28,10 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 ~$*
+
+
+# Contraseñas de prueba (se entregan en el zip, nunca en GitHub)
+CREDENCIALES_DE_PRUEBA.md
+
+# Registro local de errores del programa
+errores.log
