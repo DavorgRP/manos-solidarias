@@ -2,7 +2,45 @@
 
 Todas las versiones de la base de datos `ManosSolidariasDB` y de la aplicación Manos Solidarias. El formato sigue la propuesta de *Keep a Changelog* (Lacan, s. f.): la versión más reciente va primero.
 
-## V13 de la aplicación y de la base de datos · diciembre de 2026 (versión actual)
+## V19 de la aplicación y de la base de datos · diciembre de 2026 (versión actual)
+
+Usa la base **ManosSolidariasDB_V19**.
+
+### Base de datos
+- La tabla `ConfiguracionSeguridad` ya no está suelta: tiene `IdUsuarioModifica` y `FechaModificacion`, con la clave foránea `FK_ConfiguracionSeguridad_Usuarios` y su índice. Las 24 tablas quedan unidas por 40 claves foráneas.
+- Procedimientos nuevos: `sp_ListarConfiguracionSeguridad`, `sp_ObtenerConfiguracionSeguridad` y `sp_ModificarConfiguracionSeguridad` (solo el Administrador; rangos válidos, errores 50064 a 50066, y anota en el Historial).
+- `sp_RegistrarArticulo` acepta a cualquier usuario activo para registrar un producto nuevo al recibir una donación (errores 50061 a 50063 para nombre repetido, usuario inactivo o categoría inválida).
+- El script 3 agrega pruebas de lo nuevo y la consulta de claves foráneas por tabla.
+- Totales: 24 tablas, 39 índices, 20 funciones, 148 procedimientos, 1 trigger y 61 mensajes de error propios.
+
+### Aplicación C#
+- **Donaciones:** botón **+ Nuevo** junto a Artículo (`FormArticuloNuevo`) y botones **Donaciones registradas**, **Donantes** y **Artículos**.
+- **Exportar a Excel en todo el sistema:** `Exportador` crea un libro `.xlsx` real con encabezado de color, filtros, primera fila fija y fechas con formato (también CSV).
+- `FormListado` (nuevo): listados con buscador, contador y detalle del registro elegido (familias con integrantes, donaciones con productos, entregas con productos).
+- **Mantenimiento → Configuración de seguridad** (solo el Administrador).
+- Corregido: el aviso de cierre por inactividad decía "1 minutos".
+- Versión 19.0.0; 41 archivos de código.
+
+## V15 a V18 de la aplicación · diciembre de 2026
+
+Rediseño de la interfaz, sin cambiar las reglas del negocio:
+- Identidad verde petróleo y jade con contraste revisado.
+- Ventana de acceso renovada, cabecera adaptable y menú con marcador del módulo activo.
+- Panel de inicio con seis indicadores reales que llevan directamente a la tarea.
+- Tarjetas, tablas y ventanas de mensaje propias (`FormMensaje`) en lugar de los cuadros de Windows.
+- El restablecimiento de los usuarios de prueba pasa al final del script 3; la base sigue con tres scripts.
+
+## V14 de la aplicación y de la base de datos · diciembre de 2026
+
+Versión de rendimiento:
+- **Índices** con nombre `IX_Tabla_Columna` en las claves foráneas y en las columnas más filtradas.
+- Tres funciones que devuelven una tabla calculan todo de una sola vez: `fn_StockLotes`, `fn_StockArticulos` y `fn_PrioridadFamilias`.
+- Filtros de fecha por rangos para aprovechar los índices.
+- Los avisos se cargan en segundo plano, sin congelar la ventana.
+- La base se crea completa con sus tres scripts y ya no depende de versiones anteriores.
+- Los resultados son los mismos que en la V13: la comparación de ambas versiones dio 0 diferencias.
+
+## V13 de la aplicación y de la base de datos · diciembre de 2026
 
 Versión de orden: usa la base **ManosSolidariasDB_V13**, con la misma estructura y las mismas reglas que la V12.
 

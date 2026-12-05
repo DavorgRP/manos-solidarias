@@ -9,41 +9,51 @@ namespace ManosSolidarias
 {
     public static class Tema
     {
-        public static readonly Color Rojo = Color.FromArgb(206, 17, 48);
-        public static readonly Color RojoOscuro = Color.FromArgb(168, 12, 38);
-        public static readonly Color RojoPresionado = Color.FromArgb(138, 10, 32);
-        public static readonly Color RojoVivo = Color.FromArgb(232, 44, 74);
-        public static readonly Color RojoClaro = Color.FromArgb(253, 232, 236);
-        public static readonly Color RojoMuyClaro = Color.FromArgb(255, 245, 246);
-        public static readonly Color Crema = Color.FromArgb(246, 247, 250);
-        public static readonly Color Texto = Color.FromArgb(30, 34, 42);
-        public static readonly Color TextoSuave = Color.FromArgb(104, 112, 124);
-        public static readonly Color Borde = Color.FromArgb(228, 231, 237);
-        public static readonly Color BordeFuerte = Color.FromArgb(202, 208, 218);
-        public static readonly Color GrisEncima = Color.FromArgb(241, 243, 247);
-        public static readonly Color FilaAlterna = Color.FromArgb(250, 251, 253);
-        public static readonly Color EncabezadoGrilla = Color.FromArgb(253, 240, 242);
-        public static readonly Color Verde = Color.FromArgb(15, 118, 70);
-        public static readonly Color VerdeClaro = Color.FromArgb(226, 246, 236);
-        public static readonly Color Ambar = Color.FromArgb(217, 130, 0);
-        public static readonly Color AmbarClaro = Color.FromArgb(255, 243, 205);
-        public static readonly Color Menu = Color.FromArgb(176, 14, 40);
-        public static readonly Color MenuArriba = Color.FromArgb(212, 22, 54);
-        public static readonly Color MenuAbajo = Color.FromArgb(122, 8, 30);
-        public static readonly Color MenuEncima = Color.FromArgb(226, 62, 90);
-        public static readonly Color MenuTextoSuave = Color.FromArgb(255, 226, 231);
-        public static readonly Color Vino = Color.FromArgb(118, 8, 30);
-        public static readonly Color Azul = Color.FromArgb(29, 99, 196);
-        public static readonly Color AzulClaro = Color.FromArgb(227, 238, 253);
-        public static readonly Color Turquesa = Color.FromArgb(14, 137, 144);
-        public static readonly Color TurquesaClaro = Color.FromArgb(222, 245, 245);
-        public static readonly Color Morado = Color.FromArgb(111, 66, 193);
-        public static readonly Color MoradoClaro = Color.FromArgb(238, 232, 252);
-        public static readonly Color GrisEtiqueta = Color.FromArgb(235, 238, 243);
+        public static readonly Color Rojo = Color.FromArgb(184, 62, 53);
+        public static readonly Color RojoOscuro = Color.FromArgb(150, 45, 41);
+        public static readonly Color RojoPresionado = Color.FromArgb(128, 41, 35);
+        public static readonly Color RojoVivo = Color.FromArgb(231, 111, 81);
+        public static readonly Color RojoClaro = Color.FromArgb(252, 229, 223);
+        public static readonly Color RojoMuyClaro = Color.FromArgb(255, 244, 239);
+        public static readonly Color Crema = Color.FromArgb(243, 247, 246);
+        public static readonly Color Texto = Color.FromArgb(24, 43, 46);
+        public static readonly Color TextoSuave = Color.FromArgb(82, 105, 108);
+        public static readonly Color Borde = Color.FromArgb(220, 232, 230);
+        public static readonly Color BordeFuerte = Color.FromArgb(174, 195, 192);
+        public static readonly Color GrisEncima = Color.FromArgb(231, 244, 240);
+        public static readonly Color FilaAlterna = Color.FromArgb(247, 250, 249);
+        public static readonly Color EncabezadoGrilla = Color.FromArgb(235, 243, 241);
+        public static readonly Color Verde = Color.FromArgb(35, 120, 78);
+        public static readonly Color VerdeClaro = Color.FromArgb(227, 243, 232);
+        public static readonly Color Ambar = Color.FromArgb(148, 99, 20);
+        public static readonly Color AmbarClaro = Color.FromArgb(255, 241, 210);
+        public static readonly Color Menu = Color.FromArgb(15, 44, 48);
+        public static readonly Color MenuArriba = Color.FromArgb(19, 53, 57);
+        public static readonly Color MenuAbajo = Color.FromArgb(10, 35, 40);
+        public static readonly Color MenuEncima = Color.FromArgb(38, 89, 88);
+        public static readonly Color MenuTextoSuave = Color.FromArgb(203, 224, 222);
+        public static readonly Color Vino = Color.FromArgb(10, 35, 40);
+        public static readonly Color Azul = Color.FromArgb(40, 102, 125);
+        public static readonly Color AzulClaro = Color.FromArgb(228, 240, 245);
+        public static readonly Color Turquesa = Color.FromArgb(22, 119, 109);
+        public static readonly Color TurquesaClaro = Color.FromArgb(221, 243, 237);
+        public static readonly Color Morado = Color.FromArgb(118, 83, 124);
+        public static readonly Color MoradoClaro = Color.FromArgb(241, 232, 243);
+        public static readonly Color GrisEtiqueta = Color.FromArgb(234, 236, 232);
+
+        public static readonly Color Primario = Color.FromArgb(17, 111, 99);
+        public static readonly Color PrimarioOscuro = Color.FromArgb(12, 86, 77);
+        public static readonly Color PrimarioPresionado = Color.FromArgb(8, 66, 60);
+        public static readonly Color PrimarioVivo = Color.FromArgb(23, 127, 112);
+        public static readonly Color PrimarioClaro = Color.FromArgb(214, 239, 230);
+        public static readonly Color PrimarioMuyClaro = Color.FromArgb(237, 248, 244);
+        public static readonly Color Dorado = Color.FromArgb(231, 188, 107);
+        public static readonly Color Salvia = Color.FromArgb(168, 213, 186);
+        public static readonly Color Coral = Color.FromArgb(231, 111, 81);
 
         public static readonly Font Fuente = new Font("Segoe UI", 10F);
         public static readonly Font FuenteNegrita = new Font("Segoe UI Semibold", 10F);
-        public static readonly Font FuenteTitulo = new Font("Segoe UI Semibold", 18F);
+        public static readonly Font FuenteTitulo = new Font("Segoe UI Semibold", 20F);
         public static readonly Font FuenteSubtitulo = new Font("Segoe UI Semibold", 11.5F);
         public static readonly Font FuentePequena = new Font("Segoe UI", 9F);
         public static readonly Font FuenteIconos = new Font("Segoe MDL2 Assets", 12F);
@@ -76,6 +86,7 @@ namespace ManosSolidarias
 
         public static GraphicsPath RutaRedondeada(Rectangle marco, int radio)
         {
+            radio = Math.Max(1, Math.Min(radio, Math.Min(marco.Width, marco.Height) / 2));
             int diametro = radio * 2;
             GraphicsPath ruta = new GraphicsPath();
             ruta.AddArc(marco.X, marco.Y, diametro, diametro, 180, 90);
@@ -96,7 +107,9 @@ namespace ManosSolidarias
                 }
                 using (GraphicsPath forma = RutaRedondeada(new Rectangle(0, 0, panel.Width, panel.Height), radio))
                 {
+                    Region anterior = panel.Region;
                     panel.Region = new Region(forma);
+                    if (anterior != null) anterior.Dispose();
                 }
             };
             panel.SizeChanged += recortar;
@@ -104,6 +117,7 @@ namespace ManosSolidarias
 
             panel.Paint += delegate (object sender, PaintEventArgs e)
             {
+                if (panel.Width < 3 || panel.Height < 3) return;
                 Rectangle marco = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using (GraphicsPath ruta = RutaRedondeada(marco, radio))
@@ -129,7 +143,7 @@ namespace ManosSolidarias
                     {
                         Rectangle marco = new Rectangle(hijo.Left - capa, hijo.Top - capa + 3, hijo.Width + capa * 2 - 1, hijo.Height + capa * 2 - 1);
                         using (GraphicsPath ruta = RutaRedondeada(marco, 12 + capa))
-                        using (SolidBrush brocha = new SolidBrush(Color.FromArgb(7, 40, 46, 70)))
+                        using (SolidBrush brocha = new SolidBrush(Color.FromArgb(5, 15, 54, 55)))
                         {
                             e.Graphics.FillPath(brocha, ruta);
                         }
@@ -154,7 +168,7 @@ namespace ManosSolidarias
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using (GraphicsPath ruta = RutaRedondeada(new Rectangle(0, 0, marco.Width - 1, marco.Height - 1), 8))
-                using (Pen lapiz = new Pen(caja.Focused ? Rojo : BordeFuerte, caja.Focused ? 1.6F : 1F))
+                using (Pen lapiz = new Pen(caja.Focused ? Primario : BordeFuerte, caja.Focused ? 1.6F : 1F))
                 {
                     e.Graphics.DrawPath(lapiz, ruta);
                 }
@@ -306,6 +320,7 @@ namespace ManosSolidarias
             numero.Maximum = maximo;
             numero.Minimum = 0;
             numero.ThousandsSeparator = true;
+            numero.TextAlign = HorizontalAlignment.Right;
             return numero;
         }
 
@@ -336,10 +351,10 @@ namespace ManosSolidarias
             tarjeta.Size = new Size(ancho, alto);
 
             tarjeta.Tag = "tarjeta";
-            Redondear(tarjeta, 12);
+            Redondear(tarjeta, 14);
 
             Panel marca = new Panel();
-            marca.BackColor = Rojo;
+            marca.BackColor = Primario;
             marca.Location = new Point(14, 13);
             marca.Size = new Size(5, 20);
             tarjeta.Controls.Add(marca);
@@ -387,22 +402,22 @@ namespace ManosSolidarias
             grilla.EnableHeadersVisualStyles = false;
             grilla.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             grilla.ColumnHeadersDefaultCellStyle.BackColor = EncabezadoGrilla;
-            grilla.ColumnHeadersDefaultCellStyle.ForeColor = RojoOscuro;
+            grilla.ColumnHeadersDefaultCellStyle.ForeColor = PrimarioOscuro;
             grilla.ColumnHeadersDefaultCellStyle.SelectionBackColor = EncabezadoGrilla;
-            grilla.ColumnHeadersDefaultCellStyle.SelectionForeColor = RojoOscuro;
+            grilla.ColumnHeadersDefaultCellStyle.SelectionForeColor = PrimarioOscuro;
             grilla.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-            grilla.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
-            grilla.ColumnHeadersHeight = 38;
+            grilla.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+            grilla.ColumnHeadersHeight = 42;
             grilla.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grilla.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
             grilla.DefaultCellStyle.ForeColor = Texto;
-            grilla.DefaultCellStyle.SelectionBackColor = RojoClaro;
+            grilla.DefaultCellStyle.SelectionBackColor = PrimarioClaro;
             grilla.DefaultCellStyle.SelectionForeColor = Texto;
-            grilla.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+            grilla.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
             grilla.AlternatingRowsDefaultCellStyle.BackColor = FilaAlterna;
             grilla.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             grilla.GridColor = Borde;
-            grilla.RowTemplate.Height = 32;
+            grilla.RowTemplate.Height = 36;
 
             PropertyInfo dobleBufer = typeof(DataGridView).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic);
             if (dobleBufer != null)
@@ -413,6 +428,55 @@ namespace ManosSolidarias
             grilla.CellPainting += delegate (object sender, DataGridViewCellPaintingEventArgs e)
             {
                 PintarEtiqueta(grilla, e);
+            };
+            int filaEncima = -1;
+            grilla.CellMouseEnter += delegate (object sender, DataGridViewCellEventArgs e)
+            {
+                if (e.RowIndex < 0 || e.RowIndex == filaEncima)
+                {
+                    return;
+                }
+                int anterior = filaEncima;
+                filaEncima = e.RowIndex;
+                if (anterior >= 0 && anterior < grilla.RowCount)
+                {
+                    grilla.InvalidateRow(anterior);
+                }
+                if (filaEncima < grilla.RowCount)
+                {
+                    grilla.InvalidateRow(filaEncima);
+                }
+            };
+            grilla.MouseLeave += delegate
+            {
+                int anterior = filaEncima;
+                filaEncima = -1;
+                if (anterior >= 0 && anterior < grilla.RowCount)
+                {
+                    grilla.InvalidateRow(anterior);
+                }
+            };
+            grilla.CellFormatting += delegate (object sender, DataGridViewCellFormattingEventArgs e)
+            {
+                if (e.RowIndex >= 0 && e.RowIndex == filaEncima && e.RowIndex < grilla.RowCount && (grilla.Rows.GetRowState(e.RowIndex) & DataGridViewElementStates.Selected) == 0)
+                {
+                    e.CellStyle.BackColor = GrisEncima;
+                }
+            };
+            grilla.Paint += delegate (object sender, PaintEventArgs e)
+            {
+                if (grilla.RowCount > 0)
+                {
+                    return;
+                }
+                int arriba = grilla.ColumnHeadersVisible && grilla.ColumnCount > 0 ? grilla.ColumnHeadersHeight : 0;
+                Rectangle zona = new Rectangle(0, arriba, grilla.ClientSize.Width, grilla.ClientSize.Height - arriba);
+                if (zona.Height < 30 || zona.Width < 120)
+                {
+                    return;
+                }
+                TextRenderer.DrawText(e.Graphics, "No hay datos para mostrar.", FuentePequena, zona, TextoSuave,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             };
             grilla.DataBindingComplete += delegate
             {
@@ -425,6 +489,16 @@ namespace ManosSolidarias
                     if (columna.ValueType == typeof(decimal))
                     {
                         columna.DefaultCellStyle.Format = "#,##0.##";
+                    }
+
+                    Type tipo = columna.ValueType;
+                    bool esCantidad = tipo == typeof(decimal) || tipo == typeof(double)
+                        || ((tipo == typeof(int) || tipo == typeof(long) || tipo == typeof(short) || tipo == typeof(byte))
+                            && !columna.Name.StartsWith("Id"));
+                    if (esCantidad)
+                    {
+                        columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                        columna.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
                     }
                 }
             };

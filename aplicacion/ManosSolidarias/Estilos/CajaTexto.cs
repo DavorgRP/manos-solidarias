@@ -58,7 +58,7 @@ namespace ManosSolidarias
             try
             {
                 using (Graphics g = Graphics.FromHdc(contexto))
-                using (Pen lapiz = new Pen(Focused ? Tema.Rojo : Tema.BordeFuerte))
+                using (Pen lapiz = new Pen(Focused ? Tema.Primario : Tema.BordeFuerte))
                 {
                     g.DrawRectangle(lapiz, 0, 0, Width - 1, Height - 1);
                 }

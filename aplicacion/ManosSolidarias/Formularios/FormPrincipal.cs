@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace ManosSolidarias
@@ -15,6 +16,8 @@ namespace ManosSolidarias
         private Panel panelEncabezado;
         private Panel panelContenido;
         private BotonAlerta btnNotificaciones;
+        private Task cargaNotificaciones;
+        private bool mostrandoNotificaciones;
         private Form formularioActual;
         private OpcionMenu botonActivo;
 
@@ -41,7 +44,7 @@ namespace ManosSolidarias
             AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Manos Solidarias - Pastoral Social Cáritas Bolivia";
             Size = new Size(1280, 780);
-            MinimumSize = new Size(1000, 640);
+            MinimumSize = new Size(1000, 720);
             StartPosition = FormStartPosition.CenterScreen;
             WindowState = FormWindowState.Maximized;
             BackColor = Tema.Crema;
@@ -59,20 +62,20 @@ namespace ManosSolidarias
 
             temporizador = new Timer();
             temporizador.Interval = 120000;
-            temporizador.Tick += delegate { CargarNotificaciones(true); };
+            temporizador.Tick += async delegate { await CargarNotificaciones(true); };
 
             temporizadorInactividad = new Timer();
             temporizadorInactividad.Interval = 15000;
             temporizadorInactividad.Tick += RevisarInactividad;
 
-            Load += delegate
+            Load += async delegate
             {
                 AbrirModulo("Inicio");
-                CargarNotificaciones(false);
                 temporizador.Start();
                 Inactividad.Instalar();
                 temporizadorInactividad.Start();
-                if (notificaciones != null && notificaciones.Rows.Count > 0)
+                await CargarNotificaciones(false);
+                if (!IsDisposed && !CerroSesion && notificaciones != null && notificaciones.Rows.Count > 0)
                 {
                     MostrarNotificaciones(null, null);
                 }
@@ -151,7 +154,7 @@ namespace ManosSolidarias
             avatar.Paint += delegate (object sender, PaintEventArgs e)
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (SolidBrush brocha = new SolidBrush(Tema.Rojo))
+                using (SolidBrush brocha = new SolidBrush(Tema.Primario))
                 {
                     e.Graphics.FillEllipse(brocha, 0, 0, 39, 39);
                 }
@@ -165,6 +168,17 @@ namespace ManosSolidarias
             linea.Height = 1;
             linea.BackColor = Tema.Borde;
             panelEncabezado.Controls.Add(linea);
+            EventHandler ajustar = delegate {
+                int ancho = panelEncabezado.ClientSize.Width;
+                int disponible = Math.Max(100, Math.Min(380, ancho - 320));
+                lblUsuario.SetBounds(ancho - 74 - disponible, 10, disponible, 22);
+                lblSucursal.SetBounds(ancho - 74 - disponible, 34, disponible, 20);
+                avatar.Location = new Point(ancho - 62, 11);
+                lblFecha.Visible = ancho >= 990;
+            };
+            lblUsuario.AutoEllipsis = true; lblSucursal.AutoEllipsis = true;
+            panelEncabezado.Resize += ajustar;
+            ajustar(panelEncabezado, EventArgs.Empty);
         }
 
         private static string Iniciales(string nombre)
@@ -210,10 +224,9 @@ namespace ManosSolidarias
                     g.FillPath(blanco, ruta);
                 }
                 g.SmoothingMode = SmoothingMode.None;
-                using (SolidBrush rojo = new SolidBrush(Tema.Rojo))
+                using (SolidBrush rojo = new SolidBrush(Tema.Primario))
                 {
-                    g.FillRectangle(rojo, 38, 34, 6, 22);
-                    g.FillRectangle(rojo, 30, 42, 22, 6);
+                    IdentidadVisual.Corazon(g, new Rectangle(27, 31, 28, 28), Tema.Primario);
                 }
                 TextRenderer.DrawText(g, "Manos Solidarias", Tema.FuenteSubtitulo, new Point(70, 24), Color.White);
                 TextRenderer.DrawText(g, "Pastoral Social Cáritas", Tema.FuentePequena, new Point(71, 46), Tema.MenuTextoSuave);
@@ -221,9 +234,9 @@ namespace ManosSolidarias
             panelMenu.Controls.Add(logo);
 
             Label seccion = new Label();
-            seccion.Text = "MÓDULOS";
+            seccion.Text = "ESPACIO DE TRABAJO";
             seccion.Font = new Font("Segoe UI Semibold", 8F);
-            seccion.ForeColor = Color.FromArgb(255, 196, 204);
+            seccion.ForeColor = Tema.Salvia;
             seccion.BackColor = Color.Transparent;
             seccion.AutoSize = true;
             seccion.Location = new Point(24, 98);
@@ -245,7 +258,7 @@ namespace ManosSolidarias
             btnHistorial = BotonMenu("Historial", "\uE81C", ref y);
 
             Panel separador = new Panel();
-            separador.BackColor = Color.FromArgb(196, 60, 84);
+            separador.BackColor = Tema.MenuEncima;
             separador.Dock = DockStyle.Bottom;
             separador.Height = 1;
             panelMenu.Controls.Add(separador);
@@ -292,9 +305,10 @@ namespace ManosSolidarias
             boton.Text = texto;
             boton.Icono = icono;
             boton.Location = new Point(0, y);
+            boton.Height = 40;
             boton.Click += delegate { AbrirModulo(texto); };
             panelMenu.Controls.Add(boton);
-            y += 44;
+            y += 40;
             return boton;
         }
 
@@ -421,11 +435,25 @@ namespace ManosSolidarias
             formularioActual.SetBounds(x + panelContenido.AutoScrollPosition.X, panelContenido.AutoScrollPosition.Y, ancho, alto);
         }
 
-        private void CargarNotificaciones(bool silencioso)
+        private Task CargarNotificaciones(bool silencioso)
+        {
+            if (cargaNotificaciones == null || cargaNotificaciones.IsCompleted)
+            {
+                cargaNotificaciones = CargarNotificacionesEnSegundoPlano(silencioso);
+            }
+            return cargaNotificaciones;
+        }
+
+        private async Task CargarNotificacionesEnSegundoPlano(bool silencioso)
         {
             try
             {
-                notificaciones = FormNotificaciones.Cargar();
+                DataTable cargadas = await Task.Run(() => FormNotificaciones.Cargar());
+                if (IsDisposed || CerroSesion)
+                {
+                    return;
+                }
+                notificaciones = cargadas;
                 int total = notificaciones.Rows.Count;
                 bool hayUrgentes = false;
                 foreach (DataRow fila in notificaciones.Rows)
@@ -439,20 +467,37 @@ namespace ManosSolidarias
             }
             catch (Exception ex)
             {
-                if (!silencioso)
+                if (!silencioso && !IsDisposed)
                 {
                     Mensaje.Error(ex);
                 }
             }
         }
 
-        private void MostrarNotificaciones(object sender, EventArgs e)
+        private async void MostrarNotificaciones(object sender, EventArgs e)
         {
-            if (sender != null)
+            if (mostrandoNotificaciones)
             {
-                CargarNotificaciones(false);
+                return;
             }
-            if (notificaciones == null)
+            mostrandoNotificaciones = true;
+            try
+            {
+                await AbrirVentanaNotificaciones(sender != null);
+            }
+            finally
+            {
+                mostrandoNotificaciones = false;
+            }
+        }
+
+        private async Task AbrirVentanaNotificaciones(bool recargar)
+        {
+            if (recargar)
+            {
+                await CargarNotificaciones(false);
+            }
+            if (notificaciones == null || IsDisposed || CerroSesion)
             {
                 return;
             }
@@ -504,9 +549,9 @@ namespace ManosSolidarias
             temporizadorInactividad.Stop();
             temporizador.Stop();
 
-            RegistrarSalida("Sesión cerrada por " + Sesion.MinutosInactividad + " minutos de inactividad");
-            Sesion.MotivoCierre = "Su sesión se cerró porque pasaron " + Sesion.MinutosInactividad +
-                                  " minutos sin actividad. Vuelva a ingresar.";
+            string minutos = Sesion.MinutosInactividad == 1 ? "1 minuto" : Sesion.MinutosInactividad + " minutos";
+            RegistrarSalida("Sesión cerrada por " + minutos + " de inactividad");
+            Sesion.MotivoCierre = "Su sesión se cerró porque pasaron " + minutos + " sin actividad. Vuelva a ingresar.";
             CerroSesion = true;
             Sesion.Cerrar();
 

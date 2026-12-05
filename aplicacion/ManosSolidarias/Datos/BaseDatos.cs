@@ -13,11 +13,11 @@ namespace ManosSolidarias
         public const string ArchivoConexion = "conexion.txt";
 
         private const string CadenaPorDefecto =
-            "Server=localhost;Database=ManosSolidariasDB_V13;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;" +
-            "Connect Timeout=10;Application Name=Manos Solidarias V13;";
+            "Server=localhost;Database=ManosSolidariasDB_V19;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;" +
+            "Connect Timeout=10;Application Name=Manos Solidarias V19;";
 
         private const string PrefijoCifrado = "cifrado:";
-        private static readonly byte[] Entropia = Encoding.UTF8.GetBytes("ManosSolidarias-V12-conexion");
+        private static readonly byte[] Entropia = Encoding.UTF8.GetBytes("ManosSolidarias-conexion");
 
         public static string CadenaConexion = LeerCadenaConexion();
 

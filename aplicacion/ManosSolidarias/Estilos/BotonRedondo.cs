@@ -64,6 +64,7 @@ namespace ManosSolidarias
         {
             Graphics g = pevent.Graphics;
             g.Clear(Tema.FondoDe(this));
+            if (Width < 8 || Height < 8) return;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             Color relleno;
@@ -77,11 +78,11 @@ namespace ManosSolidarias
                 }
                 else if (presionado)
                 {
-                    relleno = Tema.RojoPresionado;
+                    relleno = Tema.PrimarioPresionado;
                 }
                 else
                 {
-                    relleno = encima ? Tema.RojoOscuro : Tema.Rojo;
+                    relleno = encima ? Tema.PrimarioOscuro : Tema.Primario;
                 }
                 borde = relleno;
                 texto = Enabled ? Color.White : Tema.TextoSuave;
@@ -95,25 +96,25 @@ namespace ManosSolidarias
                 }
                 else if (presionado)
                 {
-                    relleno = Tema.RojoClaro;
+                    relleno = Tema.PrimarioClaro;
                 }
                 else
                 {
-                    relleno = encima ? Tema.RojoMuyClaro : BackColor;
+                    relleno = encima ? Tema.PrimarioMuyClaro : BackColor;
                 }
-                borde = resaltado ? Tema.Rojo : (Enabled ? Tema.BordeFuerte : Tema.Borde);
-                texto = resaltado ? Tema.RojoOscuro : (Enabled ? Tema.Texto : Tema.TextoSuave);
+                borde = resaltado ? Tema.Primario : (Enabled ? Tema.BordeFuerte : Tema.Borde);
+                texto = resaltado ? Tema.PrimarioOscuro : (Enabled ? Tema.Texto : Tema.TextoSuave);
             }
 
             Rectangle marco = new Rectangle(0, 0, Width - 1, Height - 1);
-            int radio = Math.Min(9, (Height - 1) / 2);
+            int radio = Math.Min(10, (Height - 1) / 2);
             using (GraphicsPath ruta = Tema.RutaRedondeada(marco, radio))
             using (Pen lapiz = new Pen(borde))
             {
                 if (EsPrincipal && Enabled && !presionado)
                 {
                     using (LinearGradientBrush degradado = new LinearGradientBrush(new Rectangle(0, 0, Width, Height),
-                        encima ? Tema.Rojo : Tema.RojoVivo, encima ? Tema.RojoOscuro : Tema.Rojo, 90F))
+                        encima ? Tema.Primario : Tema.PrimarioVivo, encima ? Tema.PrimarioOscuro : Tema.Primario, 90F))
                     {
                         g.FillPath(degradado, ruta);
                     }
@@ -132,7 +133,7 @@ namespace ManosSolidarias
             {
                 Rectangle interior = new Rectangle(3, 3, Width - 7, Height - 7);
                 using (GraphicsPath rutaFoco = Tema.RutaRedondeada(interior, Math.Max(2, radio - 3)))
-                using (Pen lapizFoco = new Pen(EsPrincipal ? Color.White : Tema.Rojo))
+                using (Pen lapizFoco = new Pen(EsPrincipal ? Color.White : Tema.Primario))
                 {
                     lapizFoco.DashStyle = DashStyle.Dot;
                     g.DrawPath(lapizFoco, rutaFoco);

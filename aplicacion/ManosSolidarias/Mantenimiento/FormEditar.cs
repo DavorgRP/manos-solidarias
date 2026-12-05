@@ -38,12 +38,18 @@ namespace ManosSolidarias
 
         public int IdCreado;
 
+        private bool escalado;
+
         public FormEditar(Entidad entidad, int? id, int? idPadre, Dictionary<string, object> valores)
         {
             this.entidad = entidad;
             this.id = id;
             this.idPadre = idPadre;
             creando = id == null;
+
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
 
             string titulo;
             if (entidad.TituloEditar != null)
@@ -137,6 +143,33 @@ namespace ManosSolidarias
                     break;
                 }
             }
+
+            ResumeLayout(false);
+            PerformLayout();
+            escalado = true;
+        }
+
+        private bool EsUltimaClave(Campo campo)
+        {
+            Campo ultima = null;
+            foreach (Campo c in entidad.Campos)
+            {
+                if (c.Tipo == TipoCampo.Clave)
+                {
+                    ultima = c;
+                }
+            }
+            return ultima == campo;
+        }
+
+        private int Escalar(int valor)
+        {
+            return escalado ? valor * DeviceDpi / 96 : valor;
+        }
+
+        private int Logico(int pixeles)
+        {
+            return escalado ? pixeles : pixeles * 96 / DeviceDpi;
         }
 
         private Panel CrearEncabezado(string titulo)
@@ -154,7 +187,7 @@ namespace ManosSolidarias
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using (GraphicsPath ruta = Tema.RutaRedondeada(new Rectangle(0, 0, 43, 43), 11))
-                using (SolidBrush rojo = new SolidBrush(Tema.Rojo))
+                using (SolidBrush rojo = new SolidBrush(Tema.Primario))
                 {
                     e.Graphics.FillPath(rojo, ruta);
                 }
@@ -245,7 +278,7 @@ namespace ManosSolidarias
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 bool activo = interior.ContainsFocus;
                 using (GraphicsPath ruta = Tema.RutaRedondeada(new Rectangle(0, 0, marco.Width - 1, marco.Height - 1), 8))
-                using (Pen lapiz = new Pen(activo ? Tema.Rojo : Tema.BordeFuerte, activo ? 1.6F : 1F))
+                using (Pen lapiz = new Pen(activo ? Tema.Primario : Tema.BordeFuerte, activo ? 1.6F : 1F))
                 {
                     e.Graphics.DrawPath(lapiz, ruta);
                 }
@@ -269,7 +302,7 @@ namespace ManosSolidarias
             if (c.Tipo == TipoCampo.Seccion)
             {
                 Panel marca = new Panel();
-                marca.BackColor = Tema.Rojo;
+                marca.BackColor = Tema.Dorado;
                 marca.Location = new Point(0, 9);
                 marca.Size = new Size(4, 16);
                 bloque.Controls.Add(marca);
@@ -311,11 +344,11 @@ namespace ManosSolidarias
                     asterisco.Font = FuenteEtiqueta;
                     asterisco.ForeColor = Tema.Rojo;
                     asterisco.AutoSize = true;
-                    asterisco.Location = new Point(etiqueta.PreferredWidth - 2, 0);
+                    asterisco.Location = new Point(Logico(etiqueta.PreferredWidth) - 2, 0);
                     bloque.Controls.Add(asterisco);
                     asteriscos[c.Nombre] = asterisco;
                 }
-                y = etiqueta.PreferredHeight + 5;
+                y = Logico(etiqueta.PreferredHeight) + 5;
             }
 
             Control valor;
@@ -445,6 +478,30 @@ namespace ManosSolidarias
             }
             y += visible.Height;
 
+            if (c.Tipo == TipoCampo.Clave && EsUltimaClave(c))
+            {
+                CheckBox chkMostrar = Tema.Casilla("Mostrar contraseña");
+                chkMostrar.Font = Tema.FuentePequena;
+                chkMostrar.ForeColor = Tema.TextoSuave;
+                chkMostrar.Location = new Point(0, y + 6);
+                chkMostrar.CheckedChanged += delegate
+                {
+                    foreach (Campo campo in campos)
+                    {
+                        if (campo.Tipo == TipoCampo.Clave && controles.ContainsKey(campo.Nombre))
+                        {
+                            TextBox clave = controles[campo.Nombre] as TextBox;
+                            if (clave != null)
+                            {
+                                clave.UseSystemPasswordChar = !chkMostrar.Checked;
+                            }
+                        }
+                    }
+                };
+                bloque.Controls.Add(chkMostrar);
+                y += 30;
+            }
+
             TextBox cajaDeTexto = valor as TextBox;
             if (c.Ayuda != null && cajaDeTexto != null)
             {
@@ -464,7 +521,7 @@ namespace ManosSolidarias
 
         private void Acomodar()
         {
-            int y = 18;
+            int y = Escalar(18);
             int yFila = 0;
             int altoFila = 0;
             bool mitadLibre = false;
@@ -484,7 +541,7 @@ namespace ManosSolidarias
                 {
                     if (mitadLibre)
                     {
-                        bloque.Location = new Point(Margen + AnchoMedio + Separacion, yFila);
+                        bloque.Location = new Point(Escalar(Margen + AnchoMedio + Separacion), yFila);
                         y = yFila + Math.Max(altoFila, bloque.Height);
                         mitadLibre = false;
                     }
@@ -492,7 +549,7 @@ namespace ManosSolidarias
                     {
                         yFila = y;
                         altoFila = bloque.Height;
-                        bloque.Location = new Point(Margen, y);
+                        bloque.Location = new Point(Escalar(Margen), y);
                         y += bloque.Height;
                         mitadLibre = true;
                     }
@@ -500,11 +557,11 @@ namespace ManosSolidarias
                 else
                 {
                     mitadLibre = false;
-                    bloque.Location = new Point(Margen, y);
+                    bloque.Location = new Point(Escalar(Margen), y);
                     y += bloque.Height;
                 }
             }
-            tarjeta.Height = y + 6;
+            tarjeta.Height = y + Escalar(6);
             tarjeta.ResumeLayout();
 
             foreach (Control hermano in tarjeta.Parent == null ? new Control[0] : ControlesDe(tarjeta.Parent))
@@ -515,13 +572,13 @@ namespace ManosSolidarias
                 }
             }
 
-            int alto = AltoEncabezado + 16 + tarjeta.Height + 20 + AltoPie;
-            int tope = Screen.PrimaryScreen.WorkingArea.Height - 90;
-            int anchoVentana = AnchoTarjeta + 40;
+            int alto = Escalar(AltoEncabezado + 16 + 20 + AltoPie) + tarjeta.Height;
+            int tope = Logico(Screen.PrimaryScreen.WorkingArea.Height - 90);
+            int anchoVentana = Escalar(AnchoTarjeta + 40);
             if (alto > tope)
             {
                 alto = tope;
-                anchoVentana += SystemInformation.VerticalScrollBarWidth;
+                anchoVentana += Logico(SystemInformation.VerticalScrollBarWidth);
             }
             ClientSize = new Size(anchoVentana, alto);
             if (tarjeta.Parent != null)
@@ -742,7 +799,7 @@ namespace ManosSolidarias
                     etiqueta.Text = alterna ? c.EtiquetaAlterna : c.Etiqueta;
                     if (asteriscos.ContainsKey(c.Nombre))
                     {
-                        asteriscos[c.Nombre].Left = etiqueta.PreferredWidth - 2;
+                        asteriscos[c.Nombre].Left = Logico(etiqueta.PreferredWidth) - 2;
                     }
                 }
             }

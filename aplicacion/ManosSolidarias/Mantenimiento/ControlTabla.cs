@@ -47,7 +47,7 @@ namespace ManosSolidarias
             if (entidad.SpEliminar != null && Sesion.Nivel <= entidad.NivelEliminar)
             {
                 Button boton = Boton("Eliminar", false);
-                boton.ForeColor = Tema.Rojo;
+                boton.ForeColor = Tema.PrimarioOscuro;
                 boton.Click += delegate { Eliminar(); };
                 barra.Controls.Add(boton);
             }
@@ -72,6 +72,10 @@ namespace ManosSolidarias
             btnActualizar.Click += delegate { Recargar(); };
             barra.Controls.Add(btnActualizar);
 
+            Button btnExportar = Boton("Exportar a Excel", false);
+            btnExportar.Click += delegate { Exportador.GrillaAExcel(grilla, entidad.Titulo); };
+            barra.Controls.Add(btnExportar);
+
             Label lblBuscar = new Label();
             lblBuscar.Text = "Buscar";
             lblBuscar.Font = Tema.Fuente;
@@ -81,6 +85,7 @@ namespace ManosSolidarias
             barra.Controls.Add(lblBuscar);
 
             txtBuscar = Tema.Caja(200);
+            txtBuscar.PlaceholderText = "Escriba para filtrar";
             txtBuscar.Margin = new Padding(0, 7, 0, 0);
             txtBuscar.TextChanged += delegate { Filtrar(); };
             barra.Controls.Add(txtBuscar);

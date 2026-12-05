@@ -23,6 +23,9 @@ namespace ManosSolidarias
 
         public FormConfirmarEliminar(string queEs, string resumen)
         {
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Manos Solidarias - Advertencia";
             Font = Tema.Fuente;
             ForeColor = Tema.Texto;
@@ -99,6 +102,13 @@ namespace ManosSolidarias
             txtClave.TextChanged += Revisar;
             tarjeta.Controls.Add(txtClave);
 
+            CheckBox chkMostrar = Tema.Casilla("Mostrar contraseña");
+            chkMostrar.Font = Tema.FuentePequena;
+            chkMostrar.ForeColor = Tema.TextoSuave;
+            chkMostrar.Location = new Point(288, 311);
+            chkMostrar.CheckedChanged += delegate { txtClave.UseSystemPasswordChar = !chkMostrar.Checked; };
+            tarjeta.Controls.Add(chkMostrar);
+
             chkEntiendo = Tema.Casilla("3. Entiendo que el registro se eliminará y no se podrá recuperar");
             chkEntiendo.Font = Tema.FuenteNegrita;
             chkEntiendo.Location = new Point(14, 352);
@@ -121,6 +131,9 @@ namespace ManosSolidarias
 
             CancelButton = btnCancelar;
             ActiveControl = txtMotivo;
+
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         private void Revisar(object sender, EventArgs e)

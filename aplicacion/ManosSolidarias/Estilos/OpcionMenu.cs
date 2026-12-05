@@ -70,13 +70,16 @@ namespace ManosSolidarias
             {
                 Rectangle pastilla = new Rectangle(12, 3, Width - 25, Height - 7);
                 using (GraphicsPath ruta = Tema.RutaRedondeada(pastilla, 10))
-                using (SolidBrush brocha = new SolidBrush(activa ? Color.White : Color.FromArgb(46, 255, 255, 255)))
+                using (SolidBrush brocha = new SolidBrush(activa ? Color.FromArgb(33, 101, 93) : Color.FromArgb(46, 255, 255, 255)))
                 {
                     g.FillPath(brocha, ruta);
+                    if (activa)
+                    using (SolidBrush acento = new SolidBrush(Tema.Dorado))
+                        g.FillRectangle(acento, 15, 12, 3, Height - 24);
                 }
             }
 
-            Color color = activa ? Tema.Rojo : (encima ? Color.White : Tema.MenuTextoSuave);
+            Color color = activa ? Color.White : (encima ? Color.White : Tema.MenuTextoSuave);
             TextRenderer.DrawText(g, Icono, Tema.FuenteIconos, new Rectangle(22, 0, 34, Height), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
             TextRenderer.DrawText(g, Text, activa ? Tema.FuenteNegrita : Font, new Rectangle(62, 0, Width - 78, Height), color,

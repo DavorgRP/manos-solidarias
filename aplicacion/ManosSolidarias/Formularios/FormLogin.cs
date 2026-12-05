@@ -39,12 +39,17 @@ namespace ManosSolidarias
             Controls.Add(presentacion);
 
             Label titulo = new Label();
-            titulo.Text = "Iniciar sesión";
-            titulo.Font = new Font("Segoe UI Semibold", 21F);
+            titulo.Text = "Bienvenido de nuevo";
+            titulo.Font = new Font("Segoe UI Semibold", 22F);
             titulo.ForeColor = Tema.Texto;
             titulo.AutoSize = true;
-            titulo.Location = new Point(456, 96);
+            titulo.Location = new Point(456, 88);
             Controls.Add(titulo);
+            Label acceso = Tema.Nota("ACCESO AL SISTEMA", 340);
+            acceso.Font = new Font("Segoe UI Semibold", 9F);
+            acceso.ForeColor = Tema.Primario;
+            acceso.Location = new Point(460, 58);
+            Controls.Add(acceso);
 
             Label subtitulo = Tema.Nota("Ingrese con el usuario que le dio el administrador.", 340);
             subtitulo.Font = Tema.Fuente;
@@ -93,7 +98,7 @@ namespace ManosSolidarias
             txtContrasena.Enter += delegate { RevisarMayusculas(); };
             Activated += delegate { RevisarMayusculas(); };
 
-            btnIngresar = Tema.BotonPrincipal("Ingresar", 340);
+            btnIngresar = Tema.BotonPrincipal("Iniciar sesión  →", 340);
             btnIngresar.Height = 44;
             btnIngresar.Location = new Point(460, 392);
             btnIngresar.Click += Ingresar;
@@ -138,11 +143,11 @@ namespace ManosSolidarias
         private void PintarPresentacion(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            Rectangle zona = new Rectangle(0, 0, 400, 520);
+            Rectangle zona = ((Control)sender).ClientRectangle;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
-            using (LinearGradientBrush degradado = new LinearGradientBrush(zona, Tema.RojoVivo, Tema.Vino, 60F))
+            using (LinearGradientBrush degradado = new LinearGradientBrush(zona, Tema.Primario, Tema.Vino, 60F))
             {
                 g.FillRectangle(degradado, zona);
             }
@@ -152,15 +157,15 @@ namespace ManosSolidarias
                 g.FillEllipse(velo, 230, -90, 300, 300);
                 g.FillEllipse(velo, -120, 360, 280, 280);
                 g.FillEllipse(velo, 250, 400, 120, 120);
+                IdentidadVisual.Corazon(g, new Rectangle(263, 44, 83, 83), Tema.Dorado);
             }
 
             using (GraphicsPath cuadro = Tema.RutaRedondeada(new Rectangle(48, 150, 64, 64), 16))
             using (SolidBrush blanco = new SolidBrush(Color.White))
-            using (SolidBrush rojo = new SolidBrush(Tema.Rojo))
+            using (SolidBrush rojo = new SolidBrush(Tema.Primario))
             {
                 g.FillPath(blanco, cuadro);
-                g.FillRectangle(rojo, 75, 165, 10, 34);
-                g.FillRectangle(rojo, 63, 177, 34, 10);
+                IdentidadVisual.Corazon(g, new Rectangle(60, 162, 40, 40), Tema.Primario);
             }
 
             using (Font fuenteNombre = new Font("Segoe UI Semibold", 25F))
@@ -169,6 +174,8 @@ namespace ManosSolidarias
             using (SolidBrush suave = new SolidBrush(Color.FromArgb(225, 255, 255, 255)))
             {
                 g.DrawString("Manos Solidarias", fuenteNombre, blanco, 42, 232);
+                g.DrawString("Cada ayuda cuenta.", fuenteLema, blanco, 48, 330);
+                g.DrawString("Cada familia importa.", fuenteLema, blanco, 48, 355);
                 g.DrawString("Pastoral Social Cáritas Bolivia", fuenteLema, suave, 48, 284);
                 g.DrawString("Juntos llevamos ayuda a quien más lo necesita", Tema.FuentePequena, suave, 48, 462);
             }

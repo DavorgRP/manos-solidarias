@@ -55,13 +55,34 @@ namespace ManosSolidarias
             return lista;
         }
 
+        private const int SegundosDeSugerencias = 300;
         private static DataTable familiasConocidas;
         private static DateTime familiasCargadas = DateTime.MinValue;
+        private static int usuarioDeSugerencias;
+        private static DataTable comunidadesConocidas;
+        private static DateTime comunidadesCargadas = DateTime.MinValue;
+
+        private static DataTable ComunidadesConocidas()
+        {
+            if (comunidadesConocidas == null || usuarioDeSugerencias != Sesion.IdUsuario
+                || (DateTime.Now - comunidadesCargadas).TotalSeconds > SegundosDeSugerencias)
+            {
+                comunidadesConocidas = BaseDatos.Consultar("sp_ListarComunidades", BaseDatos.P("@IdDepartamento", Sesion.DepartamentoVisible));
+                comunidadesCargadas = DateTime.Now;
+            }
+            return comunidadesConocidas;
+        }
 
         private static DataTable FamiliasConocidas()
         {
-            if (familiasConocidas == null || (DateTime.Now - familiasCargadas).TotalSeconds > 30)
+            if (familiasConocidas == null || usuarioDeSugerencias != Sesion.IdUsuario
+                || (DateTime.Now - familiasCargadas).TotalSeconds > SegundosDeSugerencias)
             {
+                if (usuarioDeSugerencias != Sesion.IdUsuario)
+                {
+                    comunidadesConocidas = null;
+                    usuarioDeSugerencias = Sesion.IdUsuario;
+                }
                 familiasConocidas = BaseDatos.Consultar("sp_ListarFamilias", BaseDatos.P("@IdDepartamento", Sesion.DepartamentoVisible));
                 familiasCargadas = DateTime.Now;
             }
@@ -71,6 +92,7 @@ namespace ManosSolidarias
         private static List<string> PartesDeDireccion(int parte)
         {
             List<string> valores = new List<string>();
+            HashSet<string> vistos = new HashSet<string>();
             try
             {
                 foreach (DataRow r in FamiliasConocidas().Rows)
@@ -96,7 +118,7 @@ namespace ManosSolidarias
                             valor = direccion.Substring(marca + 15, fin - marca - 15);
                         }
                     }
-                    if (valor != null && valor.Trim() != "" && !valores.Contains(valor.Trim()))
+                    if (valor != null && valor.Trim() != "" && vistos.Add(valor.Trim()))
                     {
                         valores.Add(valor.Trim());
                     }
@@ -113,10 +135,11 @@ namespace ManosSolidarias
             List<string> zonas = PartesDeDireccion(0);
             try
             {
-                DataTable comunidades = BaseDatos.Consultar("sp_ListarComunidades", BaseDatos.P("@IdDepartamento", Sesion.DepartamentoVisible));
+                HashSet<string> vistas = new HashSet<string>(zonas);
+                DataTable comunidades = ComunidadesConocidas();
                 foreach (DataRow r in comunidades.Rows)
                 {
-                    if (!zonas.Contains(S(r, "Comunidad")))
+                    if (vistas.Add(S(r, "Comunidad")))
                     {
                         zonas.Add(S(r, "Comunidad"));
                     }
@@ -689,6 +712,24 @@ namespace ManosSolidarias
             e.SpEliminar = "sp_EliminarCategoria";
             e.NivelEscribir = 2;
             e.Campos.Add(C.Texto("NombreCategoria", "Nombre de la categoría", 50));
+            return e;
+        }
+
+        public static Entidad ConfiguracionSeguridad()
+        {
+            Entidad e = new Entidad();
+            e.Titulo = "Configuración de seguridad";
+            e.Singular = "configuración de seguridad";
+            e.SpListar = "sp_ListarConfiguracionSeguridad";
+            e.ColId = "Id Configuración";
+            e.ParamId = "@IdConfiguracion";
+            e.SpObtener = "sp_ObtenerConfiguracionSeguridad";
+            e.SpModificar = "sp_ModificarConfiguracionSeguridad";
+            e.NivelEscribir = 1;
+            e.NivelEliminar = 0;
+            e.Campos.Add(C.Entero("MaximoIntentos", "Intentos fallidos antes de bloquear", 3, 10));
+            e.Campos.Add(C.Entero("MinutosBloqueo", "Minutos que dura el bloqueo", 1, 1440));
+            e.Campos.Add(C.Entero("MinutosInactividad", "Minutos sin uso antes de cerrar la sesión", 1, 120));
             return e;
         }
 

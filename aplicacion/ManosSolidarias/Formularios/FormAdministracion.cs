@@ -29,6 +29,8 @@ namespace ManosSolidarias
         private TextBox txtApellidos;
         private TextBox txtContrasena;
         private TextBox txtRepetir;
+        private CheckBox chkMostrarClave;
+        private Label lblRevisionUsuario;
         private DataGridView dgvRoles;
 
         public FormAdministracion() : base("Administración")
@@ -47,6 +49,13 @@ namespace ManosSolidarias
                 CrearUsuarios(NuevaPagina(pestanas, "Usuarios"));
             }
 
+            BotonCabecera("Exportar a Excel", 150, delegate
+            {
+                DataGridView[] grillas = { dgvInstituciones, dgvCampanas, dgvEmergencias, dgvRoles };
+                string[] nombres = { "Instituciones", "Campanas", "Emergencias", "Roles" };
+                int indice = Math.Max(0, Math.Min(pestanas.SelectedIndex, grillas.Length - 1));
+                Exportador.GrillaAExcel(grillas[indice], nombres[indice]);
+            });
             Load += delegate { CargarTodo(); };
 
             TerminarDiseno();
@@ -72,7 +81,7 @@ namespace ManosSolidarias
         {
             Label lblTitulo = Tema.Nota(titulo, 505);
             lblTitulo.Font = Tema.FuenteNegrita;
-            lblTitulo.ForeColor = Tema.Rojo;
+            lblTitulo.ForeColor = Tema.PrimarioOscuro;
             lblTitulo.Location = new Point(455, 12);
             pagina.Controls.Add(lblTitulo);
 
@@ -221,6 +230,7 @@ namespace ManosSolidarias
 
             txtCampana = Tema.Caja(270);
             txtCampana.MaxLength = 100;
+            txtCampana.PlaceholderText = "Por ejemplo: Campaña de invierno";
             Tema.Fila(tarjeta, "Nombre", txtCampana, ref y);
 
             cboEmergenciaCampana = Tema.Combo(270);
@@ -315,7 +325,7 @@ namespace ManosSolidarias
         {
             Label lblTitulo = Tema.Nota("Emergencias activas en " + TextoAlcance() + ". Seleccione la que ya terminó para cerrarla.", 950);
             lblTitulo.Font = Tema.FuenteNegrita;
-            lblTitulo.ForeColor = Tema.Rojo;
+            lblTitulo.ForeColor = Tema.PrimarioOscuro;
             lblTitulo.Location = new Point(10, 12);
             pagina.Controls.Add(lblTitulo);
 
@@ -413,18 +423,34 @@ namespace ManosSolidarias
                 "Id Emergencia", "Emergencia", "(Campaña regular, sin emergencia)");
         }
 
+        private const string ReglasContrasena =
+            "Contraseña temporal: al menos 10 caracteres con mayúscula, minúscula, número y símbolo, o una frase de 15 o más.";
+
+        private static void Seccion(Panel tarjeta, string titulo, int y)
+        {
+            Label seccion = Tema.Nota(titulo, 402);
+            seccion.Font = Tema.FuenteNegrita;
+            seccion.ForeColor = Tema.PrimarioOscuro;
+            seccion.Location = new Point(14, y);
+            tarjeta.Controls.Add(seccion);
+        }
+
         private void CrearUsuarios(TabPage pagina)
         {
-            Panel tarjeta = Tema.Tarjeta("Crear usuario", 10, 10, 430, 380);
+            Panel tarjeta = Tema.Tarjeta("Crear usuario", 10, 10, 430, 500);
             pagina.Controls.Add(tarjeta);
-            int y = 52;
+
+            Seccion(tarjeta, "Datos de la persona", 50);
+            int y = 78;
 
             txtNombres = Tema.Caja(270);
             txtNombres.MaxLength = 60;
+            txtNombres.PlaceholderText = "Por ejemplo: María Elena";
             Tema.Fila(tarjeta, "Nombres", txtNombres, ref y);
 
             txtApellidos = Tema.Caja(270);
             txtApellidos.MaxLength = 80;
+            txtApellidos.PlaceholderText = "Por ejemplo: Quispe Mamani";
             Tema.Fila(tarjeta, "Apellidos", txtApellidos, ref y);
 
             cboRol = Tema.Combo(270);
@@ -433,29 +459,60 @@ namespace ManosSolidarias
             cboSucursalUsuario = Tema.Combo(270);
             Tema.Fila(tarjeta, "Sucursal", cboSucursalUsuario, ref y);
 
-            txtUsuario = Tema.Caja(180);
+            Panel separador = new Panel();
+            separador.BackColor = Tema.Borde;
+            separador.Location = new Point(14, y + 2);
+            separador.Size = new Size(402, 1);
+            tarjeta.Controls.Add(separador);
+
+            Seccion(tarjeta, "Acceso al sistema", y + 12);
+            y += 40;
+
+            txtUsuario = Tema.Caja(270);
             txtUsuario.MaxLength = 30;
+            txtUsuario.PlaceholderText = "Mínimo 4 letras, sin espacios";
+            txtUsuario.TextChanged += RevisarUsuarioNuevo;
             Tema.Fila(tarjeta, "Usuario", txtUsuario, ref y);
 
-            txtContrasena = Tema.Caja(180);
+            txtContrasena = Tema.Caja(270);
             txtContrasena.MaxLength = Seguridad.LargoMaximo;
             txtContrasena.UseSystemPasswordChar = true;
+            txtContrasena.PlaceholderText = "Contraseña temporal";
+            txtContrasena.TextChanged += RevisarUsuarioNuevo;
             Tema.Fila(tarjeta, "Contraseña", txtContrasena, ref y);
 
-            txtRepetir = Tema.Caja(180);
+            txtRepetir = Tema.Caja(270);
             txtRepetir.MaxLength = Seguridad.LargoMaximo;
             txtRepetir.UseSystemPasswordChar = true;
+            txtRepetir.PlaceholderText = "Escríbala otra vez";
+            txtRepetir.TextChanged += RevisarUsuarioNuevo;
             Tema.Fila(tarjeta, "Repetir", txtRepetir, ref y);
 
-            Button btnGuardar = Tema.BotonPrincipal("Crear usuario", 270);
-            btnGuardar.Location = new Point(142, y + 6);
+            chkMostrarClave = Tema.Casilla("Mostrar contraseña");
+            chkMostrarClave.Font = Tema.FuentePequena;
+            chkMostrarClave.ForeColor = Tema.TextoSuave;
+            chkMostrarClave.Location = new Point(142, y - 2);
+            chkMostrarClave.CheckedChanged += delegate
+            {
+                txtContrasena.UseSystemPasswordChar = !chkMostrarClave.Checked;
+                txtRepetir.UseSystemPasswordChar = !chkMostrarClave.Checked;
+            };
+            tarjeta.Controls.Add(chkMostrarClave);
+            y += 26;
+
+            lblRevisionUsuario = Tema.Nota(ReglasContrasena, 402);
+            lblRevisionUsuario.Height = 54;
+            lblRevisionUsuario.Location = new Point(14, y);
+            tarjeta.Controls.Add(lblRevisionUsuario);
+            y += 58;
+
+            Button btnGuardar = Tema.BotonPrincipal("Crear usuario", 402);
+            btnGuardar.Location = new Point(14, y);
             btnGuardar.Click += RegistrarUsuario;
             tarjeta.Controls.Add(btnGuardar);
 
-            Label nota = Tema.Nota("Usuario: al menos 4 letras, sin espacios (no se permiten admin, root, sa…). Contraseña temporal: " +
-                "al menos 10 caracteres con mayúscula, minúscula, número y símbolo (o una frase de 15 o más). El usuario la cambiará al ingresar.", 430);
-            nota.Location = new Point(10, 400);
-            nota.Height = 66;
+            Label nota = Tema.Nota("El usuario deberá cambiar esta contraseña la primera vez que ingrese.", 430);
+            nota.Location = new Point(10, 518);
             pagina.Controls.Add(nota);
 
             dgvRoles = GrillaDerecha(pagina, "Qué puede hacer cada rol");
@@ -470,6 +527,39 @@ namespace ManosSolidarias
                     dgvRoles.Columns["Qué puede hacer"].FillWeight = 320;
                 }
             };
+        }
+
+        private void RevisarUsuarioNuevo(object sender, EventArgs e)
+        {
+            string usuario = txtUsuario.Text.Trim();
+            string mensaje;
+            Color color = Tema.Rojo;
+            if (txtContrasena.Text.Length == 0)
+            {
+                mensaje = ReglasContrasena;
+                color = Tema.TextoSuave;
+            }
+            else
+            {
+                mensaje = Seguridad.RevisarContrasena(txtContrasena.Text, usuario);
+                if (mensaje == null && txtRepetir.Text.Length == 0)
+                {
+                    mensaje = "La contraseña cumple las reglas. Ahora repítala en el campo de abajo.";
+                    color = Tema.Verde;
+                }
+                else if (mensaje == null && txtRepetir.Text != txtContrasena.Text)
+                {
+                    mensaje = "Las dos contraseñas todavía no son iguales.";
+                    color = Tema.Ambar;
+                }
+                else if (mensaje == null)
+                {
+                    mensaje = "La contraseña cumple las reglas y las dos coinciden.";
+                    color = Tema.Verde;
+                }
+            }
+            lblRevisionUsuario.Text = mensaje;
+            lblRevisionUsuario.ForeColor = color;
         }
 
         private void RegistrarUsuario(object sender, EventArgs e)
@@ -532,6 +622,7 @@ namespace ManosSolidarias
                 txtUsuario.Clear();
                 txtContrasena.Clear();
                 txtRepetir.Clear();
+                chkMostrarClave.Checked = false;
             }
             catch (Exception ex)
             {

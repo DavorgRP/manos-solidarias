@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -184,19 +185,24 @@ namespace ManosSolidarias
             lotes.Columns["Tipo de lote"].SetOrdinal(3);
 
             DataTable stock = dgvStock.DataSource as DataTable;
+            Dictionary<string, string> categoriaDe = new Dictionary<string, string>();
+            if (stock != null)
+            {
+                foreach (DataRow articulo in stock.Rows)
+                {
+                    string nombreArticulo = articulo["Artículo"].ToString();
+                    if (!categoriaDe.ContainsKey(nombreArticulo))
+                    {
+                        categoriaDe[nombreArticulo] = articulo["Categoría"].ToString();
+                    }
+                }
+            }
             foreach (DataRow lote in lotes.Rows)
             {
-                string categoria = "";
-                if (stock != null)
+                string categoria;
+                if (!categoriaDe.TryGetValue(lote["Artículo"].ToString(), out categoria))
                 {
-                    foreach (DataRow articulo in stock.Rows)
-                    {
-                        if (articulo["Artículo"].ToString() == lote["Artículo"].ToString())
-                        {
-                            categoria = articulo["Categoría"].ToString();
-                            break;
-                        }
-                    }
+                    categoria = "";
                 }
                 lote["Categoría"] = categoria;
 

@@ -72,7 +72,7 @@ namespace ManosSolidarias
 
             lblTotal = Tema.Nota("", 500);
             lblTotal.Font = Tema.FuenteNegrita;
-            lblTotal.ForeColor = Tema.Rojo;
+            lblTotal.ForeColor = Tema.Primario;
             lblTotal.TextAlign = ContentAlignment.MiddleRight;
             lblTotal.Location = new Point(466, 94);
             tarjeta.Controls.Add(lblTotal);

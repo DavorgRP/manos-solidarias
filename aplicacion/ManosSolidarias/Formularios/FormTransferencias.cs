@@ -48,6 +48,17 @@ namespace ManosSolidarias
             pestanas.TabPages.Add(solicitar);
             CrearSolicitud(solicitar);
 
+            BotonCabecera("Exportar a Excel", 150, delegate
+            {
+                if (pestanas.SelectedIndex == 1)
+                {
+                    Exportador.GrillaAExcel(dgvExcedentes, "Excedentes_de_otras_sucursales");
+                }
+                else
+                {
+                    Exportador.GrillaAExcel(dgvTransferencias, "Transferencias");
+                }
+            });
             Load += delegate { CargarBandeja(); CargarArticulos(); };
 
             TerminarDiseno();
@@ -151,7 +162,7 @@ namespace ManosSolidarias
             pagina.Controls.Add(lblSolicitud);
 
             lblOrigen = Tema.Nota("Origen: (sin elegir)", 400);
-            lblOrigen.ForeColor = Tema.Rojo;
+            lblOrigen.ForeColor = Tema.Primario;
             lblOrigen.Location = new Point(555, 38);
             pagina.Controls.Add(lblOrigen);
 

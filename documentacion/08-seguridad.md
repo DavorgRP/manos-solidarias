@@ -1,6 +1,6 @@
-# 08 · Seguridad (versión 12)
+# 08 · Seguridad (versión 19)
 
-Este documento explica cómo protege Manos Solidarias V12 el ingreso al sistema y las contraseñas, por qué se tomó cada medida y cómo comprobarla.
+Este documento explica cómo protege Manos Solidarias V19 el ingreso al sistema y las contraseñas, por qué se tomó cada medida y cómo comprobarla.
 
 ## 1. Punto de partida: qué se encontró en la V11
 
@@ -17,7 +17,7 @@ El docente de Programación pidió que nadie pueda entrar al sistema adivinando 
 | 7 | Los mensajes de error mostraban detalles técnicos | Revelaban nombres del servidor, de tablas y de columnas |
 | 8 | La sesión quedaba abierta sin límite | Cualquiera podía usar una computadora que quedó sola |
 
-> **Sobre `admin` / `admin12345`:** los scripts del grupo nunca crearon ese usuario. Si en alguna computadora funcionó, fue porque se agregó a mano en esa base. El último bloque del script `3_Consultas` permite encontrarlo en una base V10, y la V12 ya no permite ni ese nombre de usuario ni esa contraseña.
+> **Sobre `admin` / `admin12345`:** los scripts del grupo nunca crearon ese usuario. Si en alguna computadora funcionó, fue porque se agregó a mano en esa base. Desde la V12 el sistema ya no permite ni ese nombre de usuario ni esa contraseña.
 
 ## 2. Medidas de la V12
 

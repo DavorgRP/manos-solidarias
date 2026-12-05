@@ -17,6 +17,9 @@ namespace ManosSolidarias
         {
             this.claveActualConocida = claveActualConocida;
 
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Manos Solidarias - " + (obligatorio ? "Cree su contraseña" : "Cambiar mi contraseña");
             Font = Tema.Fuente;
             ForeColor = Tema.Texto;
@@ -31,7 +34,7 @@ namespace ManosSolidarias
             Panel cabecera = new Panel();
             cabecera.Dock = DockStyle.Top;
             cabecera.Height = 66;
-            cabecera.BackColor = Tema.Rojo;
+            cabecera.BackColor = Tema.Menu;
 
             Label titulo = new Label();
             titulo.Text = obligatorio ? "Por seguridad, cree su propia contraseña" : "Cambiar mi contraseña";
@@ -123,6 +126,9 @@ namespace ManosSolidarias
                     txtActual.Clear();
                 }
             };
+
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         private static TextBox CajaClave()

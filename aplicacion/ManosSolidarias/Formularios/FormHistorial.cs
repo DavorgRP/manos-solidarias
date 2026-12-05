@@ -70,7 +70,7 @@ namespace ManosSolidarias
 
             lblTotal = Tema.Nota("", 960);
             lblTotal.Font = Tema.FuenteNegrita;
-            lblTotal.ForeColor = Tema.Rojo;
+            lblTotal.ForeColor = Tema.Primario;
             lblTotal.Location = new Point(20, 220);
             Controls.Add(lblTotal);
 

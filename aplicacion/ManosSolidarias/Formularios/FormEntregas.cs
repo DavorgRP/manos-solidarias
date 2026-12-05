@@ -39,6 +39,11 @@ namespace ManosSolidarias
         {
             CrearBeneficiario();
             CrearProductos();
+            BotonCabecera("Entregas registradas", 190, delegate
+            {
+                MostrarListado("Entregas registradas", "Entregas", "sp_ListarEntregas", "@IdSucursal", Sesion.SucursalVisible,
+                    "Id Entrega", "sp_ListarDetalleEntrega", "@IdEntrega", "Productos entregados");
+            });
             Load += delegate { CargarCombos(); };
 
             TerminarDiseno();
@@ -68,6 +73,7 @@ namespace ManosSolidarias
             txtBuscar = Tema.Caja(270);
             txtBuscar.Location = new Point(14, 88);
             txtBuscar.MaxLength = 100;
+            txtBuscar.PlaceholderText = "Nombre, apellido o carnet";
             Tema.AlPresionarEnter(txtBuscar, BuscarFamilia);
             tarjeta.Controls.Add(txtBuscar);
 

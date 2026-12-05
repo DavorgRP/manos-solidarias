@@ -50,6 +50,7 @@ namespace ManosSolidarias
             if (Sesion.EsAdministrador)
             {
                 Agregar("Usuarios", Catalogo.Usuarios);
+                Agregar("Configuración de seguridad", Catalogo.ConfiguracionSeguridad);
             }
             Agregar("Roles", Catalogo.Roles);
             Agregar("Niveles de prioridad", Catalogo.NivelesPrioridad);

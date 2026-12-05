@@ -8,6 +8,7 @@ namespace ManosSolidarias
     public class FormFamilias : FormBase
     {
         private int idFamilia;
+        private Timer esperaDetalle;
 
         private Label lblDireccion;
         private Button btnModificarFamilia;
@@ -34,7 +35,25 @@ namespace ManosSolidarias
 
         public FormFamilias() : base("Familias beneficiarias")
         {
+            esperaDetalle = new Timer();
+            esperaDetalle.Interval = 180;
+            esperaDetalle.Tick += delegate
+            {
+                esperaDetalle.Stop();
+                if (!IsDisposed && idFamilia != 0)
+                {
+                    CargarDetalle();
+                }
+            };
+            Disposed += delegate { esperaDetalle.Dispose(); };
+
             CrearRegistroFamilia();
+            BotonCabecera("Exportar a Excel", 150, delegate { Exportador.GrillaAExcel(dgvFamilias, "Familias"); });
+            BotonCabecera("Lista completa", 140, delegate
+            {
+                MostrarListado("Familias registradas", "Familias", "sp_ListarFamilias", "@IdDepartamento", Sesion.DepartamentoVisible,
+                    "Id Familia", "sp_ListarIntegrantes", "@IdFamilia", "Integrantes de la familia");
+            });
             CrearRegistroIntegrante();
             CrearBusqueda();
             CrearDetalle();
@@ -77,7 +96,7 @@ namespace ManosSolidarias
 
             lblFamilia = Tema.Nota("Primero registre o seleccione una familia.", 390);
             lblFamilia.Font = Tema.FuenteNegrita;
-            lblFamilia.ForeColor = Tema.Rojo;
+            lblFamilia.ForeColor = Tema.Primario;
             lblFamilia.Location = new Point(14, 48);
             tarjeta.Controls.Add(lblFamilia);
 
@@ -135,6 +154,7 @@ namespace ManosSolidarias
             txtBuscar = Tema.Caja(250);
             txtBuscar.Location = new Point(14, 54);
             txtBuscar.MaxLength = 100;
+            txtBuscar.PlaceholderText = "Nombre, apellido o carnet";
             Tema.AlPresionarEnter(txtBuscar, Buscar);
             tarjeta.Controls.Add(txtBuscar);
 
@@ -283,6 +303,7 @@ namespace ManosSolidarias
 
         private void ModificarFamilia(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             if (idFamilia == 0)
             {
                 Mensaje.Aviso("Primero seleccione una familia en la lista.");
@@ -297,6 +318,7 @@ namespace ManosSolidarias
 
         private void EliminarFamilia(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             if (idFamilia == 0)
             {
                 Mensaje.Aviso("Primero seleccione una familia en la lista.");
@@ -336,6 +358,7 @@ namespace ManosSolidarias
 
         private void ModificarIntegrante(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             object idIntegrante = Tema.ValorFila(dgvIntegrantes, "Id Integrante");
             if (idFamilia == 0 || idIntegrante == null)
             {
@@ -351,6 +374,7 @@ namespace ManosSolidarias
 
         private void EliminarIntegrante(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             object idIntegrante = Tema.ValorFila(dgvIntegrantes, "Id Integrante");
             if (idFamilia == 0 || idIntegrante == null)
             {
@@ -397,6 +421,7 @@ namespace ManosSolidarias
 
         private void AgregarIntegrante(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             if (idFamilia == 0)
             {
                 Mensaje.Aviso("Primero registre o seleccione una familia.");
@@ -562,11 +587,21 @@ namespace ManosSolidarias
                 return;
             }
             idFamilia = Convert.ToInt32(valor);
-            CargarDetalle();
+            esperaDetalle.Stop();
+            esperaDetalle.Start();
+        }
+
+        private void AsegurarDetalle()
+        {
+            if (esperaDetalle.Enabled)
+            {
+                CargarDetalle();
+            }
         }
 
         private void AjustarPrioridad(object sender, EventArgs e)
         {
+            AsegurarDetalle();
             if (idFamilia == 0)
             {
                 Mensaje.Aviso("Primero seleccione una familia en la lista.");
@@ -590,6 +625,7 @@ namespace ManosSolidarias
 
         private void CargarDetalle()
         {
+            esperaDetalle.Stop();
             try
             {
                 DataTable integrantes = BaseDatos.Consultar("sp_ListarIntegrantes", BaseDatos.Entero("@IdFamilia", idFamilia));

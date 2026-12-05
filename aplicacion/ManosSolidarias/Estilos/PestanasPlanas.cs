@@ -59,18 +59,18 @@ namespace ManosSolidarias
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                     Rectangle pastilla = new Rectangle(zona.Left + 6, zona.Top + 5, zona.Width - 12, zona.Height - 11);
                     using (System.Drawing.Drawing2D.GraphicsPath ruta = Tema.RutaRedondeada(pastilla, 8))
-                    using (SolidBrush fondoElegida = new SolidBrush(Tema.RojoClaro))
+                    using (SolidBrush fondoElegida = new SolidBrush(Tema.PrimarioClaro))
                     {
                         g.FillPath(fondoElegida, ruta);
                     }
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
                 }
                 TextRenderer.DrawText(g, TabPages[i].Text, elegida ? Tema.FuenteNegrita : Tema.Fuente, zona,
-                    elegida ? Tema.RojoOscuro : Tema.TextoSuave,
+                    elegida ? Tema.PrimarioOscuro : Tema.TextoSuave,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
                 if (elegida)
                 {
-                    using (SolidBrush brocha = new SolidBrush(Tema.Rojo))
+                    using (SolidBrush brocha = new SolidBrush(Tema.Primario))
                     {
                         g.FillRectangle(brocha, zona.Left + 10, abajo - 2, zona.Width - 20, 3);
                     }

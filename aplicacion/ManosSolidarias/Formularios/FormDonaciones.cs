@@ -36,6 +36,19 @@ namespace ManosSolidarias
             CrearDatosDonacion();
             CrearNuevoDonante();
             CrearProductos();
+            BotonCabecera("Artículos", 110, delegate
+            {
+                MostrarListado("Artículos", "Articulos", "sp_ListarArticulos", null, null, null, null, null);
+            });
+            BotonCabecera("Donantes", 110, delegate
+            {
+                MostrarListado("Donantes", "Donantes", "sp_ListarDonantesCompleto", null, null, null, null, null);
+            });
+            BotonCabecera("Donaciones registradas", 200, delegate
+            {
+                MostrarListado("Donaciones registradas", "Donaciones", "sp_ListarDonaciones",
+                    "@IdSucursal", Sesion.SucursalVisible, "Id Donación", "sp_ListarLotesDonacion", "@IdDonacion", "Productos de la donación");
+            });
             Load += delegate { CargarCombos(); };
 
             TerminarDiseno();
@@ -58,6 +71,7 @@ namespace ManosSolidarias
 
             txtObservacion = Tema.Caja(260);
             txtObservacion.MaxLength = 200;
+            txtObservacion.PlaceholderText = "Opcional";
             Tema.Fila(tarjeta, "Observación", txtObservacion, ref y);
 
             Label nota = Tema.Nota("Si la donación es solo de productos, deje el dinero en 0.", 390);
@@ -73,6 +87,7 @@ namespace ManosSolidarias
 
             txtNombreDonante = Tema.Caja(260);
             txtNombreDonante.MaxLength = 120;
+            txtNombreDonante.PlaceholderText = "Persona, empresa o parroquia";
             txtNombreDonante.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             txtNombreDonante.AutoCompleteSource = AutoCompleteSource.CustomSource;
             txtNombreDonante.Leave += RevisarDonanteExistente;
@@ -85,11 +100,13 @@ namespace ManosSolidarias
 
             txtTelefonoDonante = Tema.Caja(120);
             txtTelefonoDonante.MaxLength = 8;
+            txtTelefonoDonante.PlaceholderText = "8 dígitos";
             Tema.SoloDigitos(txtTelefonoDonante);
             Tema.Fila(tarjeta, "Teléfono", txtTelefonoDonante, ref y);
 
             txtCorreoDonante = Tema.Caja(260);
             txtCorreoDonante.MaxLength = 100;
+            txtCorreoDonante.PlaceholderText = "Opcional";
             Tema.Fila(tarjeta, "Correo", txtCorreoDonante, ref y);
 
             Button btnGuardar = Tema.BotonSecundario("Guardar donante", 260);
@@ -104,9 +121,20 @@ namespace ManosSolidarias
             Controls.Add(tarjeta);
             int y = 52;
 
-            cboArticulo = Tema.Combo(300);
+            cboArticulo = Tema.Combo(270);
             cboArticulo.SelectedIndexChanged += CambioArticulo;
+            Button btnArticuloNuevo = Tema.BotonSecundario("+ Nuevo", 100);
+            btnArticuloNuevo.Height = 30;
+            btnArticuloNuevo.Font = Tema.FuentePequena;
+            btnArticuloNuevo.Location = new Point(422, y);
+            btnArticuloNuevo.Click += ArticuloNuevo;
+            tarjeta.Controls.Add(btnArticuloNuevo);
             Tema.Fila(tarjeta, "Artículo", cboArticulo, ref y);
+
+            Label notaArticulo = Tema.Nota("¿El producto no está en la lista? Presione + Nuevo para registrarlo.", 384);
+            notaArticulo.Location = new Point(142, y - 6);
+            tarjeta.Controls.Add(notaArticulo);
+            y += 18;
 
             nudCantidad = Tema.Numero(140, 2, 100000);
             Tema.Fila(tarjeta, "Cantidad", nudCantidad, ref y);
@@ -162,8 +190,7 @@ namespace ManosSolidarias
                 LlenarDonantes();
                 Tema.LlenarCombo(cboCampana, BaseDatos.Consultar("sp_ListarCampanas", BaseDatos.Entero("@IdSucursal", Sesion.IdSucursal)),
                     "Id Campaña", "Campaña", "(Sin campaña)");
-                tablaArticulos = BaseDatos.Consultar("sp_ListarArticulos");
-                Tema.LlenarCombo(cboArticulo, tablaArticulos, "Id Artículo", "Artículo", null);
+                LlenarArticulos();
                 if (dgvLista.Columns.Contains("Id Artículo"))
                 {
                     dgvLista.Columns["Id Artículo"].Visible = false;
@@ -172,6 +199,33 @@ namespace ManosSolidarias
             catch (Exception ex)
             {
                 Mensaje.Error(ex);
+            }
+        }
+
+        private void LlenarArticulos()
+        {
+            tablaArticulos = BaseDatos.Consultar("sp_ListarArticulos");
+            Tema.LlenarCombo(cboArticulo, tablaArticulos, "Id Artículo", "Artículo", null);
+        }
+
+        private void ArticuloNuevo(object sender, EventArgs e)
+        {
+            using (FormArticuloNuevo dialogo = new FormArticuloNuevo(""))
+            {
+                if (dialogo.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+                try
+                {
+                    LlenarArticulos();
+                    cboArticulo.SelectedValue = dialogo.IdArticulo;
+                    nudCantidad.Focus();
+                }
+                catch (Exception ex)
+                {
+                    Mensaje.Error(ex);
+                }
             }
         }
 

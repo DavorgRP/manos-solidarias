@@ -1,13 +1,13 @@
-# Conexión a la base de datos de Manos Solidarias (V13).
+# Conexión a la base de datos de Manos Solidarias (V19).
 #
 # Mientras todas las líneas de este archivo empiecen con #, el programa usa la conexión de siempre:
-#   Server=localhost;Database=ManosSolidariasDB_V13;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;
+#   Server=localhost;Database=ManosSolidariasDB_V19;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;
 #
 # Para usar otro servidor, escriba la conexión en una sola línea SIN el # al inicio. Ejemplos:
-#   Server=localhost\SQLEXPRESS;Database=ManosSolidariasDB_V13;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;
-#   Server=192.168.1.10;Database=ManosSolidariasDB_V13;User Id=app_manos;Password=SU_CONTRASEÑA;Encrypt=True;TrustServerCertificate=True;
+#   Server=localhost\SQLEXPRESS;Database=ManosSolidariasDB_V19;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;
+#   Server=192.168.1.10;Database=ManosSolidariasDB_V19;User Id=app_manos;Password=SU_CONTRASEÑA;Encrypt=True;TrustServerCertificate=True;
 #
 # Seguridad: si la línea tiene Password=, la primera vez que se abre el programa
 # esa línea se cifra sola con DPAPI de Windows y queda como "cifrado:....".
 # La línea cifrada solo funciona en esta computadora. Para cambiarla, bórrela y escriba la conexión de nuevo.
-# La cuenta app_manos se crea al final del script 1_Creacion_ManosSolidariasDB_V13.sql (cambie antes su contraseña).
+# La cuenta app_manos se crea al final del script 1_Creacion_ManosSolidariasDB_V19.sql (cambie antes su contraseña).

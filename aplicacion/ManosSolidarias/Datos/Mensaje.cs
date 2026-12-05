@@ -17,25 +17,61 @@ namespace ManosSolidarias
     {
         private const string TituloVentana = "Manos Solidarias";
 
+        private static DialogResult Mostrar(TipoMensaje tipo, string texto)
+        {
+            bool pregunta = tipo == TipoMensaje.Pregunta || tipo == TipoMensaje.Peligro;
+            try
+            {
+                using (FormMensaje ventana = new FormMensaje(tipo, texto))
+                {
+                    Form duena = Form.ActiveForm;
+                    if (duena == null || duena.IsDisposed || duena.InvokeRequired)
+                    {
+                        ventana.StartPosition = FormStartPosition.CenterScreen;
+                        ventana.ShowInTaskbar = true;
+                        return ventana.ShowDialog();
+                    }
+                    return ventana.ShowDialog(duena);
+                }
+            }
+            catch (Exception)
+            {
+                MessageBoxIcon icono = MessageBoxIcon.Warning;
+                if (tipo == TipoMensaje.Exito)
+                {
+                    icono = MessageBoxIcon.Information;
+                }
+                else if (tipo == TipoMensaje.Pregunta)
+                {
+                    icono = MessageBoxIcon.Question;
+                }
+                else if (tipo == TipoMensaje.Error)
+                {
+                    icono = MessageBoxIcon.Error;
+                }
+                return MessageBox.Show(texto, TituloVentana, pregunta ? MessageBoxButtons.YesNo : MessageBoxButtons.OK, icono,
+                    tipo == TipoMensaje.Peligro ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button1);
+            }
+        }
+
         public static void Exito(string texto)
         {
-            MessageBox.Show(texto, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Mostrar(TipoMensaje.Exito, texto);
         }
 
         public static void Aviso(string texto)
         {
-            MessageBox.Show(texto, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Mostrar(TipoMensaje.Aviso, texto);
         }
 
         public static bool Confirmar(string texto)
         {
-            return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+            return Mostrar(TipoMensaje.Pregunta, texto) == DialogResult.Yes;
         }
 
         public static bool ConfirmarPeligro(string texto)
         {
-            return MessageBox.Show(texto, TituloVentana, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            return Mostrar(TipoMensaje.Peligro, texto) == DialogResult.Yes;
         }
 
         public static void Error(Exception ex)
@@ -76,18 +112,16 @@ namespace ManosSolidarias
                 }
                 if (errorSql.Number == -2)
                 {
-                    MessageBox.Show("La base de datos tardó demasiado en responder. Espere un momento e intente de nuevo.",
-                        TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Mostrar(TipoMensaje.Error, "La base de datos tardó demasiado en responder. Espere un momento e intente de nuevo.");
                     return;
                 }
                 if (EsErrorDeConexion(errorSql.Number))
                 {
                     string codigoConexion = Anotar(ex);
-                    MessageBox.Show("No se pudo conectar con la base de datos.\n\n" +
-                        "Verifique que SQL Server esté encendido, que exista la base ManosSolidariasDB_V13 y que la conexión " +
+                    Mostrar(TipoMensaje.Error, "No se pudo conectar con la base de datos.\n\n" +
+                        "Verifique que SQL Server esté encendido, que exista la base ManosSolidariasDB_V19 y que la conexión " +
                         "escrita en el archivo " + BaseDatos.ArchivoConexion + " (junto al programa) sea correcta.\n\n" +
-                        "Código para soporte: " + codigoConexion,
-                        TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "Código para soporte: " + codigoConexion);
                     return;
                 }
                 if (errorSql.Number == 229 || errorSql.Number == 230)
@@ -97,12 +131,11 @@ namespace ManosSolidarias
                     return;
                 }
                 string codigoSql = Anotar(ex);
-                MessageBox.Show("No se pudo trabajar con la base de datos.\n\nCódigo para soporte: " + codigoSql, TituloVentana,
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Mostrar(TipoMensaje.Error, "No se pudo trabajar con la base de datos.\n\nCódigo para soporte: " + codigoSql);
                 return;
             }
             string codigo = Anotar(ex);
-            MessageBox.Show("Ocurrió un error inesperado.\n\nCódigo para soporte: " + codigo, TituloVentana, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Mostrar(TipoMensaje.Error, "Ocurrió un error inesperado.\n\nCódigo para soporte: " + codigo);
         }
 
         private static string Anotar(Exception ex)
